@@ -391,7 +391,10 @@
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
     users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'
+    bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+    illoMath: '<svg viewBox="0 0 64 64" fill="none"><path d="M8 54V10l28 44z" fill="#fbbf24" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/><path d="M17 42V28l10 14z" fill="#fff" opacity=".75"/><rect x="26" y="40" width="32" height="8" rx="2" fill="#e2e8f0"/><rect x="28" y="31" width="30" height="10" rx="2" fill="#0f766e"/><rect x="30" y="24" width="26" height="8" rx="2" fill="#14b8a6"/></svg>',
+    illoBook: '<svg viewBox="0 0 64 64" fill="none"><path d="M6 24 32 12l26 12-26 12z" fill="#2563eb"/><path d="M16 31v12c8 7 24 7 32 0V31l-16 8z" fill="#4f46e5"/><path d="M58 24v16" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/></svg>'
   };
 
   function infoRow(icon, label, value) {
@@ -399,44 +402,45 @@
   }
 
   function postCardHTML(p, extra) {
-    extra = extra || {};
-    return '<article class="tn-card tn-card--post">' +
-      '<div class="tn-card__strip">' +
-        '<div class="tn-flex tn-flex--wrap" style="gap:6px">' +
-          '<span class="tn-badge tn-badge--cat">' + esc(p.category || 'টিউশন') + '</span>' +
-          (extra.isNew ? '<span class="tn-badge tn-badge--new">নতুন</span>' : '') +
-          (p.verifiedOnly ? '<span class="tn-badge tn-badge--verified">✓ শুধু ভেরিফায়েড</span>' : '') +
-        '</div>' +
-        '<button class="tn-card__bookmark" type="button" data-tn-bookmark="' + esc(p.id) + '" aria-label="সেভ করুন">' + ICONS.bookmark + '</button>' +
+  extra = extra || {};
+  var hasSalary = (p.salary === 0 || p.salary);
+  var salaryTxt = hasSalary ? '৳ ' + bn(Number(p.salary).toLocaleString('en-US')) : 'আলোচনাসাপেক্ষ';
+  var isMath = /গণিত|math/i.test(p.subjects || '');
+  return '<article class="tn-card tn-card--post tc">' +
+    '<div class="tc-top">' +
+      '<div class="tc-tags">' +
+        '<span class="tc-verified">' + VERIFIED_SVG + 'Verified</span>' +
+        (p.classLevel ? '<span class="tc-class">' + esc(p.classLevel) + '</span>' : '') +
+        (extra.isNew ? '<span class="tc-new">নতুন</span>' : '') +
       '</div>' +
-      '<h3 class="tn-card__title">' + esc(p.title) + '</h3>' +
-      '<div class="tn-card__info">' +
-        (p.classLevel ? infoRow(ICONS.cap, 'ক্লাস', p.classLevel) : '') +
-        (p.medium ? infoRow(ICONS.book, 'মাধ্যম', p.medium) : '') +
-        (p.area ? infoRow(ICONS.pin, 'এলাকা', p.area) : '') +
-        (p.days ? infoRow(ICONS.cal, 'সপ্তাহে', p.days) : '') +
-      '</div>' +
-      (p.subjects ? '<div class="tn-card__chips">' +
-        p.subjects.split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 4)
-          .map(function (s) { return '<span class="tn-chip">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
-      (p.description ? '<p class="tn-card__desc">' + esc(String(p.description).slice(0, 130)) + '</p>' : '') +
-      '<div class="tn-card__foot">' +
-        '<div class="tn-card__salary">' +
-          '<b>' + ((p.salary === 0 || p.salary) ? '৳' + bn(p.salary) : 'আলোচনাসাপেক্ষ') + '</b>' +
-          '<small>' + ((p.salary === 0 || p.salary) ? 'প্রতি মাসে' : 'বেতন নির্ধারণ হবে') + '</small>' +
-        '</div>' +
-        '<div class="tn-card__actions">' +
-          '<button class="tn-btn tn-btn--primary tn-btn--sm" data-tn-apply="' + esc(p.id) + '" type="button">আবেদন করুন</button>' +
+      '<button class="tc-heart" type="button" data-tn-bookmark="' + esc(p.id) + '" aria-label="সেভ করুন">' + ICONS.heart + '</button>' +
+    '</div>' +
+    '<div class="tc-body">' +
+      '<div class="tc-illo" aria-hidden="true">' + (isMath ? ICONS.illoMath : ICONS.illoBook) + '</div>' +
+      '<div class="tc-main">' +
+        '<h3 class="tc-title">' + esc(p.title) + '</h3>' +
+        '<div class="tn-card__info">' +
+          (p.classLevel ? infoRow(ICONS.cap, 'ক্লাস', p.classLevel) : '') +
+          (p.medium ? infoRow(ICONS.book, 'মাধ্যম', p.medium) : '') +
+          (p.subjects ? infoRow(ICONS.book, 'বিষয়', p.subjects) : '') +
+          (p.days ? infoRow(ICONS.cal, 'সপ্তাহে', p.days) : '') +
+          (p.area ? infoRow(ICONS.pin, 'লোকেশন', p.area) : '') +
         '</div>' +
       '</div>' +
-      '<div class="tn-card__meta">' +
-        '<span>' + ICONS.clock + timeAgo(p.createdAt) + '</span>' +
-        '<span>' + ICONS.users + bn(extra.applicants || 0) + ' জন আবেদন</span>' +
-        '<span>' + postID(p.id) + '</span>' +
+    '</div>' +
+    '<div class="tc-foot">' +
+      '<div class="tc-salary"><b>' + salaryTxt + '</b>' + (hasSalary ? '<span> / মাস</span>' : '') + '</div>' +
+      '<div class="tn-card__actions">' +
+        '<button class="tc-apply" data-tn-apply="' + esc(p.id) + '" type="button">আবেদন করুন</button>' +
       '</div>' +
-    '</article>';
-  }
-
+    '</div>' +
+    '<div class="tn-card__meta tc-meta">' +
+      '<span>' + ICONS.clock + timeAgo(p.createdAt) + '</span>' +
+      '<span>' + ICONS.users + bn(extra.applicants || 0) + ' জন আবেদন করেছেন</span>' +
+      '<span class="tc-id">' + postID(p.id).replace('#', '') + '</span>' +
+    '</div>' +
+  '</article>';
+}
   TD.renderPostCards = function (containerId, posts) {
     var el = document.getElementById(containerId);
     if (!el) return;
@@ -470,7 +474,7 @@
         var meta = card.querySelector('.tn-card__meta');
         if (meta && counts && counts[pid] !== undefined) {
           var cntEl = meta.children[1];
-          if (cntEl) cntEl.innerHTML = ICONS.users + bn(counts[pid]) + ' জন আবেদন';
+          if (cntEl) cntEl.innerHTML = ICONS.users + bn(counts[pid]) + ' জন আবেদন করেছেন';
         }
         /* address (public) */
         if (row && row.address) {
