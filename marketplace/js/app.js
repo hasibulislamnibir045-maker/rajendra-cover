@@ -69,10 +69,8 @@ PAGES.home = () => {
     section(L('নতুন এসেছে', 'New arrivals'), av.slice(0, 10), '#/explore') + section(L('এখন জনপ্রিয়', 'Popular now'), popular, '#/explore?sort=popular') +
     section(L('সম্প্রতি দেখেছেন', 'Recently viewed'), recent) +
     (av.length ? '' : `<p class="bm-note">${L('এখনো কোনো পণ্য নেই। প্রথম পণ্যটি আপনিই তুলুন।', 'No products yet. Be the first to sell.')}</p>`) +
-    `<div class="tools"><button data-act="cal">${ic('cal')}${L('ক্যালেন্ডার', 'Calendar')}</button><button data-act="cv">${ic('file')}CV</button><a href="../">${ic('back')}${L('হাবে ফিরুন', 'Back to Hub')}</a></div>`;
+    `<div class="tools"><a href="../">${ic('back')}${L('হাবে ফিরুন', 'Back to Hub')}</a></div>`;
 };
-ACT.cal = () => window.hutCal && hutCal();
-ACT.cv = () => window.hutCV && hutCV();
 
 /* ---------- Explore + Category ---------- */
 function query(params) {
