@@ -4,39 +4,30 @@
 <meta name="theme-color" content="#ffffff">
 <title>Campus Hut · Rajendra Student Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Serif+Bengali:wght@400;700;800&family=Playfair+Display:wght@700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/market.css"><link rel="stylesheet" href="css/hut.css"><link rel="stylesheet" href="css/tools.css"></head><body>
-<header class="bm-h"><b class="bm-logo">Campus <span>Hut</span></b><button class="bm-ib" id="acc" title="অ্যাকাউন্ট"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
-<label class="bm-s"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><input id="q" type="search" placeholder="পণ্য, লেখক বা বিষয় খুঁজুন"></label></header>
+<link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/tools.css"></head><body>
+<header class="bm-h"><a class="bm-logo" href="#/">Campus <span>Hut</span></a>
+<div class="h-btns"><button class="bm-ib" data-act="lang" title="বাংলা / English">অ/A</button><a class="bm-ib" href="#/wishlist" title="Wishlist" aria-label="Wishlist"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.1-8 11-8 11z"/></svg></a><a class="bm-ib" href="#/profile" title="Account" aria-label="Account"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></div>
+<form class="bm-s" id="sf-search" role="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" type="search" aria-label="Search"></form></header>
 <main>
-<section class="bm-ban" id="ban" hidden></section>
-<div class="cats" id="cats" hidden></div>
-<section class="bm-ban" id="ban2" hidden></section>
-<div class="bm-tabs" id="tabs"><button data-c="" class="on">সব</button><button data-c="new">নতুন</button><button data-c="used">পুরোনো</button><select id="dept"><option value="">সব বিভাগ</option></select></div>
 <div id="cfg" class="bm-note" hidden></div>
-<div class="bm-grid" id="grid"></div>
-<div id="empty" class="bm-note" hidden>কিছু পাওয়া যায়নি। প্রথম পণ্যটি আপনিই বিক্রির জন্য তুলুন।</div>
+<div id="home">
+<div id="notice" class="notice" hidden></div>
+<section class="bm-ban" id="ban" hidden></section>
+<div class="cats" id="cats"></div>
+<section class="bm-ban" id="ban2" hidden></section>
+<div id="home-body"></div>
 <section class="bm-ban" id="ban3" hidden></section>
+</div>
+<div id="view" hidden></div>
 </main>
-<nav class="bm-nav"><button data-n="home"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i>হোম</button><button data-n="mine"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M5 12v8h14v-8M10 20v-4h4v4"/></svg></i>আমার দোকান</button><button data-n="sell" class="sell"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i>বিক্রি করুন</button><button data-n="cal"><i>📅</i>ক্যালেন্ডার</button><button data-n="cv"><i>📄</i>CV</button><a href="../"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></i>হাবে ফিরুন</a></nav>
-<div id="md" class="bm-m" hidden><div class="bm-box" id="mb"></div></div>
-<div id="cf" class="bm-m top" hidden><div class="bm-box sm" id="cb"></div></div>
+<nav class="bm-nav">
+<a href="#/" data-n="home"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i><span data-bn="হোম" data-en="Home">হোম</span></a>
+<a href="#/explore" data-n="explore"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></i><span data-bn="খুঁজুন" data-en="Explore">খুঁজুন</span></a>
+<a href="#/sell" data-n="sell" class="sell"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><span data-bn="বিক্রি করুন" data-en="Sell">বিক্রি করুন</span></a>
+<a href="#/orders" data-n="orders"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></i><span data-bn="অর্ডার" data-en="Orders">অর্ডার</span></a>
+<a href="#/shop" data-n="shop"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M5 12v8h14v-8M10 20v-4h4v4"/></svg></i><span data-bn="আমার দোকান" data-en="My Shop">আমার দোকান</span></a>
+</nav>
+<div id="md" class="bm-m" hidden><div class="bm-box" id="mb" role="dialog" aria-modal="true"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js"></script><script src="js/app.js"></script><script src="js/hut.js"></script><script src="js/banner.js"></script><script src="js/cvtpl.js"></script><script src="js/cv.js"></script><script src="js/calendar.js"></script>
-<script>
-/* Calendar + CV nav button handler: app.js-er handler ke wrap kore */
-(function(){
-  var st=document.createElement('style');
-  st.textContent='.bm-nav{grid-template-columns:repeat(6,1fr)}';
-  document.head.appendChild(st);
-  var nav=document.querySelector('.bm-nav');
-  if(!nav)return;
-  var old=nav.onclick;
-  nav.onclick=function(e){
-    var b=e.target.closest('button');
-    if(b&&b.dataset.n==='cal'){if(window.hutCal)hutCal();return}
-    if(b&&b.dataset.n==='cv'){if(window.hutCV)hutCV();return}
-    if(old)old(e);
-  };
-})();
-</script>
+<script src="js/config.js"></script><script src="js/core.js"></script><script src="js/stats.js"></script><script src="js/charts.js"></script><script src="js/cvtpl.js"></script><script src="js/cv.js"></script><script src="js/calendar.js"></script><script src="js/banner.js"></script><script src="js/app.js"></script><script src="js/shop.js"></script>
 </body></html>
