@@ -195,25 +195,42 @@ window.TN = (function () {
   }
   function row(icon, html) { return html ? '<li>' + ic(icon) + '<span>' + html + '</span></li>' : ''; }
 
+  /* "ইংরেজি, প্রথম বর্ষ" → "ইংরেজি বিভাগ, প্রথম বর্ষ" */
+  var YEAR = /বর্ষ|সেমিস্টার|year|semester/i;
+  var NOT_DEPT = /অনার্স|ডিগ্রি|মাস্টার্স|ডিপ্লোমা|এইচএসসি|বর্ষ|সেমিস্টার|ব্যাচ|ইঞ্জিনিয়ারিং|hsc|ssc|mbbs|bds|bba|mba|b\.?sc|m\.?sc|\bba\b|\bma\b|bss|mss|diploma|honou?rs|degree|masters|year|semester|batch|engineering|[0-9০-৯]/i;
+  function department(s) {
+    var d = String(s || '').trim();
+    if (!d || /বিভাগ|ডিপার্টমেন্ট|depart|dept/i.test(d)) return d;
+    var m = d.match(/^([^,،]+)[,،]\s*(.+)$/) || d.match(/^(.+?)\s+(\S+\s*(?:বর্ষ|সেমিস্টার|year|semester))$/i);
+    var name = (m ? m[1] : d).trim(), rest = m ? m[2].trim() : '';
+    if (NOT_DEPT.test(name) || name.split(/\s+/).length > 4 || (rest && !YEAR.test(rest))) return d;
+    return name + (/[\u0980-\u09ff]/.test(name) ? ' বিভাগ' : ' Department') + (rest ? ', ' + rest : '');
+  }
+
   /* ---------- Facebook-স্টাইল টিউটর কার্ড ---------- */
   function tutorCard(t, opts) {
     opts = opts || {};
     var verified = t.verified !== false;
     var link = '#tutor/' + encodeURIComponent(t.id || '');
     var head = list(t.subjects).slice(0, 3).join(' · ');
+    var ava = avatar(t.full_name, t.photoUrl);
     return '<article class="pcard">' +
       '<div class="pcard__cover c' + hue(t.full_name) + '">' +
         (t.featured ? '<span class="pcard__feat">' + ic('star') + 'ফিচার্ড</span>' : '') + '</div>' +
-      (opts.preview ? '<div class="pcard__ava">' + avatar(t.full_name, t.photoUrl) + '</div>'
-        : '<a class="pcard__ava" href="' + link + '" tabindex="-1" aria-hidden="true">' + avatar(t.full_name, t.photoUrl) + '</a>') +
+      '<div class="pcard__top">' +
+        (opts.preview ? '<div class="pcard__ava">' + ava + '</div>'
+          : '<a class="pcard__ava" href="' + link + '" tabindex="-1" aria-hidden="true">' + ava + '</a>') +
+        '<div class="pcard__id">' +
+          '<h3 class="pcard__name">' + (opts.preview ? '<span>' : '<a href="' + link + '">') + esc(t.full_name || 'আপনার নাম') +
+            (verified ? ' ' + badge() : '') + (opts.preview ? '</span>' : '</a>') + '</h3>' +
+          '<p class="pcard__head">' + esc(head || 'বিষয়সমূহ') + '</p>' +
+        '</div>' +
+      '</div>' +
       '<div class="pcard__body">' +
-        '<h3 class="pcard__name">' + (opts.preview ? '<span>' : '<a href="' + link + '">') + esc(t.full_name || 'আপনার নাম') +
-          (verified ? ' ' + badge() : '') + (opts.preview ? '</span>' : '</a>') + '</h3>' +
-        '<p class="pcard__head">' + esc(head || 'বিষয়সমূহ') + '</p>' +
         '<ul class="info">' +
-          row('cap', esc([t.institution, t.department].filter(Boolean).join(' · '))) +
+          row('cap', esc(department(t.department))) +
+          row('school', esc(t.institution)) +
           row('pin', esc(list(t.areas).join(', '))) +
-          row('brief', years(t.experience)) +
         '</ul>' +
         (opts.preview ? '' : '<div class="pcard__btns"><a class="btn btn--primary" href="' + link + '">প্রোফাইল দেখুন</a>' +
           '<button type="button" class="btn btn--soft btn--icon" data-act="share" data-hash="' + link + '" data-title="' + esc(t.full_name) + '" aria-label="শেয়ার করুন">' + ic('share') + '</button></div>') +
@@ -228,27 +245,45 @@ window.TN = (function () {
     if (a && a !== 'withdrawn') return '<button type="button" class="btn btn--done btn--sm" disabled>' + ic('check') + 'আবেদন করেছেন</button>';
     return '<button type="button" class="btn btn--primary btn--sm" data-act="apply" data-id="' + esc(p.id) + '">আবেদন করুন</button>';
   }
+  /* ক্যাটাগরি অনুযায়ী রঙ ও আইকন (হোমের ক্যাটাগরির সাথে মিল) */
+  var CAT_STYLE = [['অনলাইন', 'c1', 'monitor'], ['কোচিং', 'c2', 'school'], ['অভিভাবক', 'c3', 'users'],
+    ['দুর্বল', 'c4', 'heart'], ['কম্পিউটার', 'c5', 'code'], ['বাসায়', 'c0', 'home']];
+  function catStyle(category) {
+    var c = String(category || '').normalize('NFC');
+    for (var i = 0; i < CAT_STYLE.length; i++) {
+      if (c.indexOf(CAT_STYLE[i][0].normalize('NFC')) > -1) return { color: CAT_STYLE[i][1], icon: CAT_STYLE[i][2] };
+    }
+    return { color: 'c0', icon: 'book' };
+  }
+  function fact(icon, text) { return text ? '<li>' + ic(icon) + '<span>' + esc(text) + '</span></li>' : ''; }
+  function pay(p) {
+    return '<p class="job__pay"><b>' + money(p.salary) + '</b>' + (Number(p.salary) > 0 ? '<span>/ মাস</span>' : '') + '</p>';
+  }
   function postCard(p, ctx, count) {
     var saved = ctx.saved && ctx.saved[p.id];
     var isNew = p.created_at && Date.now() - new Date(p.created_at).getTime() < 3 * 864e5;
     var link = '#job/' + encodeURIComponent(p.id);
-    return '<article class="job">' +
-      '<div class="job__top"><div class="tags">' +
-        '<span class="tag">' + esc(p.category || 'টিউশন') + '</span>' +
-        (isNew ? '<span class="tag tag--new">নতুন</span>' : '') +
-        (p.verified_only ? '<span class="tag tag--v">' + badge('xs') + 'শুধু ভেরিফায়েড</span>' : '') +
+    var st = catStyle(p.category);
+    return '<article class="job ' + st.color + '">' +
+      '<div class="job__top">' +
+        '<span class="job__ic">' + ic(st.icon) + '</span>' +
+        '<div class="job__hd">' +
+          '<h3 class="job__title"><a href="' + link + '">' + esc(p.title) + '</a></h3>' +
+          '<p class="job__cat">' + esc(p.category || 'টিউশন') + '</p>' +
+        '</div>' +
+        '<button type="button" class="iconbtn save' + (saved ? ' is-on' : '') + '" data-act="save" data-id="' + esc(p.id) + '" aria-pressed="' + !!saved + '" aria-label="সেভ করুন">' + ic('heart') + '</button>' +
       '</div>' +
-      '<button type="button" class="iconbtn save' + (saved ? ' is-on' : '') + '" data-act="save" data-id="' + esc(p.id) + '" aria-pressed="' + !!saved + '" aria-label="সেভ করুন">' + ic('heart') + '</button></div>' +
-      '<h3 class="job__title"><a href="' + link + '">' + esc(p.title) + '</a></h3>' +
-      '<p class="job__pay"><b>' + money(p.salary) + '</b>' + (Number(p.salary) > 0 ? '<span>/ মাস</span>' : '') + '</p>' +
-      '<ul class="info info--grid">' +
-        row('cap', esc(p.class_level)) +
-        row('cal', p.days ? 'সপ্তাহে ' + esc(p.days) : '') +
-        row('book', esc(p.subjects)) +
-        row('pin', esc(p.area || p.address)) +
+      '<ul class="facts">' +
+        (isNew ? '<li class="facts__new">নতুন</li>' : '') +
+        fact('cap', p.class_level) +
+        fact('book', p.subjects) +
+        fact('cal', p.days ? 'সপ্তাহে ' + p.days : '') +
+        fact('pin', p.area || p.address) +
+        (p.verified_only ? '<li class="facts__v">' + badge('xs') + '<span>শুধু ভেরিফায়েড</span></li>' : '') +
       '</ul>' +
-      '<div class="job__foot"><span class="muted">' + timeAgo(p.created_at) +
-        (count > 0 ? ' · ' + bn(count) + ' জন আবেদন করেছেন' : '') + '</span>' + applyButton(p, ctx) + '</div>' +
+      '<div class="job__foot"><div class="job__sum">' + pay(p) +
+        '<p class="job__meta">' + timeAgo(p.created_at) + (count > 0 ? ' · ' + bn(count) + ' জন আবেদন করেছেন' : '') + '</p>' +
+      '</div>' + applyButton(p, ctx) + '</div>' +
     '</article>';
   }
 
@@ -267,6 +302,6 @@ window.TN = (function () {
     ic: ic, paintIcons: paintIcons, badge: badge, avatar: avatar, hue: hue, row: row,
     toast: toast, sheet: sheet, closeSheet: closeSheet, confirmSheet: confirmSheet, share: share,
     empty: empty, errorBox: errorBox, skeleton: skeleton, chips: chips,
-    centerTab: centerTab, tutorCard: tutorCard, postCard: postCard, applyButton: applyButton, status: status
+    centerTab: centerTab, department: department, catStyle: catStyle, tutorCard: tutorCard, postCard: postCard, applyButton: applyButton, status: status
   };
 })();

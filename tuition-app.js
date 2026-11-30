@@ -122,7 +122,7 @@
       if (!counts[p.id]) return;
       var link = el.querySelector('[data-act="save"][data-id="' + CSS.escape(p.id) + '"]');
       var card = link && link.closest('.job');
-      var meta = card && card.querySelector('.job__foot .muted');
+      var meta = card && card.querySelector('.job__meta');
       if (meta) meta.textContent = T.timeAgo(p.created_at) + ' · ' + bn(counts[p.id]) + ' জন আবেদন করেছেন';
     });
   }
@@ -221,7 +221,6 @@
   function profileHTML(t, own) {
     var verified = t.verified !== false;
     var subjects = T.list(t.subjects), areas = T.list(t.areas);
-    var sub = [t.department, t.institution].filter(Boolean).join(' · ');
     var meta = [T.years(t.experience), Number(t.matches) > 0 ? bn(t.matches) + ' টি সফল টিউশন' : '', areas[0] || ''].filter(Boolean);
     var hash = '#tutor/' + encodeURIComponent(t.id);
     var intro =
@@ -240,7 +239,8 @@
           '<button type="button" class="profile__ava" ' + (t.photoUrl ? 'data-act="photo" data-src="' + esc(t.photoUrl) + '" aria-label="ছবি বড় করে দেখুন"' : 'tabindex="-1" aria-hidden="true"') + '>' + T.avatar(t.full_name, t.photoUrl) + '</button>' +
           '<div class="profile__id">' +
             '<h1>' + esc(t.full_name) + (verified ? ' ' + T.badge('lg') : '') + '</h1>' +
-            (sub ? '<p class="profile__sub">' + esc(sub) + '</p>' : '') +
+            (t.department ? '<p class="profile__sub">' + esc(T.department(t.department)) + '</p>' : '') +
+            (t.institution ? '<p class="profile__inst">' + esc(t.institution) + '</p>' : '') +
             (meta.length ? '<p class="muted">' + meta.map(esc).join(' · ') + '</p>' : '') +
             (verified ? '<p class="profile__vline">' + ic('shield') + 'অ্যাডমিন-ভেরিফায়েড টিউটর</p>' : '') +
           '</div>' +
@@ -306,8 +306,8 @@
       var saved = !!ctx.saved[p.id];
       root.innerHTML = '<article class="detail">' +
         '<a class="backlink" href="#finder">' + ic('back') + 'সব টিউশন</a>' +
-        '<div class="panel">' +
-          '<div class="tags"><span class="tag">' + esc(p.category || 'টিউশন') + '</span>' +
+        '<div class="panel detail__card ' + T.catStyle(p.category).color + '">' +
+          '<div class="tags"><span class="tag tag--cat">' + ic(T.catStyle(p.category).icon) + esc(p.category || 'টিউশন') + '</span>' +
             (p.verified_only ? '<span class="tag tag--v">' + T.badge('xs') + 'শুধু ভেরিফায়েড</span>' : '') +
             (p.status !== 'approved' ? T.status('post', p.status) : '') + '</div>' +
           '<h1>' + esc(p.title) + '</h1>' +
