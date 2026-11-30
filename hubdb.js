@@ -238,7 +238,7 @@ window.HUBDB = (function () {
     getTutors: getTutors, addTutor: addTutor, myTutors: myTutors, delTutor: delTutor,
     getPosts: getPosts, addPost: addPost, myPosts: myPosts, delPost: delPost,
     getMess: getMess, addMess: addMess, myMess: myMess, delMess: delMess,
-    user: user, profile: profile, isAdmin: isAdmin,
+    client: client, user: user, profile: profile, isAdmin: isAdmin,
     signIn: signIn, signUp: signUp, session: session, signOut: signOut, today: today
   };
 })();

@@ -1,401 +1,300 @@
 /* =============================================================
-   tuition-data.js — Tuition Hub Supabase data layer
-   Own Supabase client (same project as hubdb.js).
-   Never exposes address / phone / verification docs publicly.
+   tuition-data.js — Tuition Hub Supabase ডাটা লেয়ার
+   লগইন ও client: hubdb.js (পুরো সাইটে একটাই লগইন)।
+   supabase/migrations/0004 চালানো থাকলে ready() = true;
+   না থাকলে পুরনো টেবিল কুয়েরি দিয়ে চলে (ছবি আপলোড বন্ধ থাকে)।
    ============================================================= */
-(function () {
+window.TuitionData = (function () {
+  'use strict';
   var H = window.HUBDB;
-  if (!H) { console.error('tuition-data: hubdb.js load hoy ni'); return; }
 
-  var SUPA_URL = window.SUPABASE_URL || 'https://dcwzxozhgysxhcptataq.supabase.co';
-  var SUPA_KEY = window.SUPABASE_ANON_KEY || 'sb_publishable_i7C5FVxKNwaBPABgdFHOIQ_HKrxz5rM';
-  var _sb = null;
-  function db() {
-    return Promise.resolve().then(function () {
-      if (_sb) return _sb;
-      if (typeof supabase === 'undefined') throw new Error('Supabase library load hoy ni');
-      _sb = supabase.createClient(SUPA_URL, SUPA_KEY);
-      return _sb;
-    });
+  function sb() { return H.client(); }
+  function unwrap(r) { if (r.error) throw r.error; return r.data; }
+  /* RLS আটকালে update/delete চুপচাপ ০টা সারি বদলায় — সেটা ধরি */
+  function mustChange(r) {
+    var d = unwrap(r);
+    if (!d || !d.length) throw new Error('পরিবর্তন হয়নি — এই কাজের অনুমতি নেই');
+    return d;
   }
-  function err(r) { if (r.error) throw r.error; return r.data; }
+  function clean(s) { return String(s || '').replace(/[,()%*\\"']/g, ' ').trim(); }
 
-  function mapPost(x) {
-    return {
-      id: x.id, title: x.title || '', category: x.category || '',
-      classLevel: x.class_level || '', subjects: x.subjects || '',
-      medium: x.medium || '', area: x.area || '', days: x.days || '',
-      salary: x.salary, verifiedOnly: !!x.verified_only,
-      description: x.description || '', status: x.status || 'pending',
-      createdAt: x.created_at, createdBy: x.created_by
-    };
-  }
-  function mapTutor(x) {
-    return {
-      id: x.id, fullName: x.full_name || '', institution: x.institution || '',
-      experience: x.experience || 0, subjects: x.subjects || '',
-      areas: x.areas || '', bio: x.bio || '',
-      featured: !!x.featured, suspended: !!x.suspended,
-      verificationStatus: x.verification_status || 'pending'
-    };
+  var readyP = null;
+  function ready() {
+    if (!readyP) {
+      readyP = Promise.resolve().then(function () { return sb().rpc('tn_ready'); })
+        .then(function (r) {
+          if (!r.error) return r.data === 1;
+          /* ফাংশন নেই = আপডেট হয়নি; অন্য সমস্যা (নেটওয়ার্ক) হলে পরে আবার দেখব */
+          if (r.error.code !== 'PGRST202' && !/missing function|could not find/i.test(r.error.message || '')) readyP = null;
+          return false;
+        })
+        .catch(function () { readyP = null; return false; });
+    }
+    return readyP;
   }
 
-  function init() {
-    try {
-      renderHeaderActions();
-      loadHome();
-      document.addEventListener('tn:viewchange', function (e) { if (e.detail.view === 'home') loadHome(); });
-    } catch (e) { console.error('tuition-data init:', e); }
+  /* ---------- posts ---------- */
+  var COLS = ['id', 'title', 'category', 'class_level', 'subjects', 'medium', 'area', 'days', 'salary',
+    'verified_only', 'description', 'address', 'status', 'created_at', 'created_by'];
+  /* পুরনো ডাটাবেসে address কলাম না থাকলে সেটা বাদ দিয়ে আবার */
+  async function selectPosts(build) {
+    var r = await build(COLS.join(','));
+    if (r.error && /address/.test(r.error.message || '')) {
+      COLS = COLS.filter(function (c) { return c !== 'address'; });
+      r = await build(COLS.join(','));
+    }
+    if (r.error) throw r.error;
+    return r;
   }
 
-  function loadHome() {
-    getStats().then(renderStats).catch(function () { renderStats({ posts: 0, verifiedTutors: 0, activeTuition: 0, matches: 0 }); });
-    Promise.all([getLatestPosts(6), getFeaturedTutors(4)])
-      .then(function (res) {
-        renderPostCards('tnLatestPosts', res[0]);
-        renderTutorCards('tnFeaturedTutors', res[1]);
-      })
-      .catch(function (e) {
-        console.error('tuition-data homepage:', e);
-        var el = document.getElementById('tnLatestPosts');
-        if (el) el.innerHTML = '<div class="tn-empty" style="grid-column:1/-1"><div class="tn-empty__icon">⚠️</div><div class="tn-empty__title">লোড করা যায়নি</div><p>' + esc(e.message || '') + '</p></div>';
-      });
-  }
-
-  function getStats() {
-    return db().then(function (d) {
-      return Promise.all([
-        d.from('tuition_posts').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
-        d.from('tutor_profiles').select('id', { count: 'exact', head: true }).eq('verification_status', 'verified'),
-        d.from('tuition_posts').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
-        d.from('tuition_applications').select('id', { count: 'exact', head: true }).eq('status', 'accepted')
-      ]).then(function (rs) {
-        return {
-          posts: rs[0].count || 0,
-          verifiedTutors: rs[1].count || 0,
-          activeTuition: rs[2].count || 0,
-          matches: rs[3].count || 0
-        };
-      });
-    });
-  }
-
-  function renderStats(s) {
-    var el = document.getElementById('tnStats');
-    if (!el) return;
-    el.innerHTML =
-      '<div class="tn-stat"><div class="tn-stat__num">' + s.posts + '</div><div class="tn-stat__label">সক্রিয় পোস্ট</div></div>' +
-      '<div class="tn-stat"><div class="tn-stat__num">' + s.verifiedTutors + '</div><div class="tn-stat__label">ভেরিফায়েড টিউটর</div></div>' +
-      '<div class="tn-stat"><div class="tn-stat__num">' + s.activeTuition + '</div><div class="tn-stat__label">চলমান টিউশন</div></div>' +
-      '<div class="tn-stat"><div class="tn-stat__num">' + s.matches + '</div><div class="tn-stat__label">সফল ম্যাচিং</div></div>';
-  }
-
-  function getLatestPosts(n) {
-    return db().then(function (d) {
-      return d.from('tuition_posts')
-        .select('id,title,category,class_level,subjects,medium,area,days,salary,verified_only,description,status,created_at,created_by')
-        .eq('status', 'approved').order('created_at', { ascending: false }).limit(n || 6)
-        .then(err).then(function (rows) { return rows.map(mapPost); });
-    });
-  }
-
-  function searchPosts(opts) {
-    opts = opts || {};
-    return db().then(function (d) {
-      var q = d.from('tuition_posts')
-        .select('id,title,category,class_level,subjects,medium,area,days,salary,verified_only,description,status,created_at,created_by')
-        .eq('status', 'approved');
-      if (opts.q) q = q.or('title.ilike.%' + opts.q + '%,subjects.ilike.%' + opts.q + '%,area.ilike.%' + opts.q + '%');
-      if (opts.category) q = q.eq('category', opts.category);
-      if (opts.classLevel) q = q.ilike('class_level', '%' + opts.classLevel + '%');
-      if (opts.subject) q = q.ilike('subjects', '%' + opts.subject + '%');
-      if (opts.minSalary) q = q.gte('salary', +opts.minSalary);
-      if (opts.verifiedOnly) q = q.eq('verified_only', true);
-      if (opts.sort === 'salary-high') q = q.order('salary', { ascending: false });
-      else if (opts.sort === 'salary-low') q = q.order('salary', { ascending: true });
+  async function posts(f, offset, limit) {
+    f = f || {};
+    var r = await selectPosts(function (cols) {
+      var q = sb().from('tuition_posts').select(cols, { count: 'exact' }).eq('status', 'approved');
+      var term = clean(f.q);
+      if (term) q = q.or(['title', 'subjects', 'area', 'class_level'].map(function (c) { return c + '.ilike.%' + term + '%'; }).join(','));
+      if (f.category) q = q.eq('category', f.category);
+      if (clean(f.classLevel)) q = q.ilike('class_level', '%' + clean(f.classLevel) + '%');
+      if (clean(f.subject)) q = q.ilike('subjects', '%' + clean(f.subject) + '%');
+      if (clean(f.area)) q = q.ilike('area', '%' + clean(f.area) + '%');
+      if (+f.minSalary > 0) q = q.gte('salary', +f.minSalary);
+      if (f.verifiedOnly) q = q.eq('verified_only', true);
+      if (f.sort === 'salary-high') q = q.order('salary', { ascending: false });
+      else if (f.sort === 'salary-low') q = q.order('salary', { ascending: true });
       else q = q.order('created_at', { ascending: false });
-      if (opts.limit) q = q.limit(opts.limit);
-      return q.then(err).then(function (rows) { return rows.map(mapPost); });
+      var from = offset || 0;
+      return q.range(from, from + (limit || 9) - 1);
     });
+    return { rows: r.data || [], total: r.count == null ? (r.data || []).length : r.count };
   }
-
-  function getFeaturedTutors(n) {
-    return db().then(function (d) {
-      return d.from('tutor_profiles')
-        .select('id,full_name,institution,experience,subjects,verification_status,featured,bio,areas,suspended,created_at')
-        .eq('verification_status', 'verified').eq('suspended', false).eq('featured', true)
-        .order('created_at', { ascending: false }).limit(n || 4)
-        .then(err)
-        .catch(function () { return []; })
-        .then(function (rows) {
-          if (rows.length) return rows.map(mapTutor);
-          return d.from('tutor_profiles')
-            .select('id,full_name,institution,experience,subjects,verification_status,featured,bio,areas,suspended,created_at')
-            .eq('verification_status', 'verified').eq('suspended', false)
-            .order('created_at', { ascending: false }).limit(n || 4)
-            .then(err).then(function (r2) { return r2.map(mapTutor); });
-        });
+  async function post(id) {
+    var r = await selectPosts(function (cols) { return sb().from('tuition_posts').select(cols).eq('id', id).maybeSingle(); });
+    return r.data;
+  }
+  async function myPosts(uid) {
+    var r = await selectPosts(function (cols) {
+      return sb().from('tuition_posts').select(cols).eq('created_by', uid).order('created_at', { ascending: false });
     });
+    return r.data || [];
   }
-
-  function searchTutors(term, limit) {
-    return db().then(function (d) {
-      var q = d.from('tutor_profiles')
-        .select('id,full_name,institution,experience,subjects,verification_status,featured,bio,areas,suspended,created_at')
-        .eq('verification_status', 'verified').eq('suspended', false)
-        .order('featured', { ascending: false })
-        .order('created_at', { ascending: false });
-      if (term) q = q.or('full_name.ilike.%' + term + '%,subjects.ilike.%' + term + '%,institution.ilike.%' + term + '%');
-      return q.limit(limit || 24).then(err).then(function (rows) { return rows.map(mapTutor); });
-    });
+  async function applicantCounts(ids) {
+    if (!ids.length || !(await ready())) return {};
+    var r = await sb().rpc('tn_applicant_counts', { p_ids: ids });
+    var map = {};
+    (r.data || []).forEach(function (x) { map[x.post_id] = Number(x.total); });
+    return map;
   }
-
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-  function salaryText(sal) {
-    return sal ? '৳' + sal + '/মাস' : 'আলোচনাসাপেক্ষ';
-  }
-  function subjectChips(subjects) {
-    if (!subjects) return '';
-    return subjects.split(/[,،]/).map(function (s) { return s.trim(); })
-      .filter(Boolean).slice(0, 4)
-      .map(function (s) { return '<span class="tn-chip tn-chip--subject">' + esc(s) + '</span>'; })
-      .join('');
-  }
-
-  function renderPostCards(containerId, posts) {
-    var el = document.getElementById(containerId);
-    if (!el) return;
-    if (!posts.length) {
-      el.innerHTML = '<div class="tn-empty" style="grid-column:1/-1"><div class="tn-empty__icon">📭</div>' +
-        '<div class="tn-empty__title">এখনো কোনো পোস্ট নেই</div><p>প্রথম পোস্টটি আপনিই দিন!</p></div>';
-      return;
+  async function savePost(v, id, uid) {
+    var row = {
+      title: v.title, category: v.category, class_level: v.classLevel, subjects: v.subjects, medium: v.medium,
+      area: v.area, days: v.days, salary: v.salary, verified_only: v.verifiedOnly, description: v.description,
+      address: v.address, status: 'pending'
+    };
+    if (!id) row.created_by = uid;
+    function send(col) {
+      var p = Object.assign({}, row);
+      p[col] = v.contact;
+      var t = sb().from('tuition_posts');
+      return id ? t.update(p).eq('id', id).select('id') : t.insert(p).select('id');
     }
-    el.innerHTML = posts.map(function (p) {
-      return '<article class="tn-card tn-card--post">' +
-        '<div class="tn-card__strip">' +
-          '<span class="tn-chip tn-chip--category">' + (p.category ? esc(p.category) : 'টিউশন') + '</span>' +
-          (p.verifiedOnly ? '<span class="tn-badge tn-badge--verified">✓ শুধু ভেরিফায়েড</span>' : '') +
-        '</div>' +
-        '<h3 class="tn-card__title">' + esc(p.title) + '</h3>' +
-        '<div class="tn-card__rows">' +
-          (p.classLevel ? '<div class="tn-card__row"><span>🎓</span>ক্লাস: <strong>' + esc(p.classLevel) + '</strong></div>' : '') +
-          (p.medium ? '<div class="tn-card__row"><span>📖</span>মাধ্যম: <strong>' + esc(p.medium) + '</strong></div>' : '') +
-          (p.area ? '<div class="tn-card__row"><span>📍</span>এলাকা: <strong>' + esc(p.area) + '</strong></div>' : '') +
-          (p.days ? '<div class="tn-card__row"><span>📅</span>সপ্তাহে <strong>' + esc(p.days) + '</strong></div>' : '') +
-        '</div>' +
-        '<div class="tn-card__chips">' + subjectChips(p.subjects) + '</div>' +
-        (p.description ? '<p class="tn-card__body">' + esc(p.description).slice(0, 120) + '</p>' : '') +
-        '<div class="tn-card__foot">' +
-          '<span class="tn-card__salary">' + salaryText(p.salary) + '</span>' +
-          '<div class="tn-card__actions">' +
-            '<button class="tn-btn tn-btn--primary tn-btn--sm" data-tn-apply="' + p.id + '">আবেদন করুন</button>' +
-          '</div>' +
-        '</div>' +
-      '</article>';
-    }).join('');
+    var r = await send('contact_phone');
+    if (r.error && /contact_phone/.test(r.error.message || '')) r = await send('contact');
+    return id ? mustChange(r) : unwrap(r);
   }
-
-  function renderTutorCards(containerId, tutors) {
-    var el = document.getElementById(containerId);
-    if (!el) return;
-    if (!tutors.length) {
-      el.innerHTML = '<div class="tn-empty" style="grid-column:1/-1"><div class="tn-empty__icon">👩‍🏫</div>' +
-        '<div class="tn-empty__title">এখনো কোনো ভেরিফায়েড টিউটর নেই</div><p>টিউটররা ভেরিফিকেশনের অপেক্ষায় আছেন।</p></div>';
-      return;
+  async function setPostStatus(id, s) {
+    return mustChange(await sb().from('tuition_posts').update({ status: s }).eq('id', id).select('id'));
+  }
+  async function deletePost(id) {
+    return mustChange(await sb().from('tuition_posts').delete().eq('id', id).select('id'));
+  }
+  /* ফোন নম্বর: শুধু অ্যাডমিন ও পোস্টের মালিক */
+  async function contact(id) {
+    if (await ready()) {
+      var d = unwrap(await sb().rpc('tn_post_contact', { p_id: id }));
+      return (d && d[0]) || null;
     }
-    el.innerHTML = tutors.map(function (t) {
-      return '<article class="tn-card tn-card--tutor">' +
-        '<div class="tn-tutor__head">' +
-          '<div class="tn-tutor__avatar">🎓</div>' +
-          '<div><h3 class="tn-tutor__name">' + esc(t.fullName) +
-            '<span class="tn-verified-tick" title="ভেরিফায়েড">✓</span></h3>' +
-            '<div class="tn-text-faint" style="font-size:0.83rem">' + esc(t.institution) + '</div>' +
-          '</div>' +
-          (t.featured ? '<span class="tn-badge tn-badge--featured">⭐ ফিচার্ড</span>' : '') +
-        '</div>' +
-        '<div class="tn-card__chips">' + subjectChips(t.subjects) + '</div>' +
-        '<div class="tn-card__meta">' +
-          (t.experience ? '<span>⏳ ' + esc(t.experience) + ' বছরের অভিজ্ঞতা</span>' : '') +
-          (t.areas ? '<span>📍 ' + esc(t.areas) + '</span>' : '') +
-        '</div>' +
-        (t.bio ? '<p class="tn-card__body">' + esc(t.bio).slice(0, 120) + '</p>' : '') +
-      '</article>';
-    }).join('');
+    var r = await sb().from('tuition_posts').select('title,address,contact_phone').eq('id', id).maybeSingle();
+    if (r.error) r = await sb().from('tuition_posts').select('title,contact').eq('id', id).maybeSingle();
+    var x = unwrap(r);
+    return x && { title: x.title, address: x.address, contact: x.contact_phone || x.contact };
   }
 
-  function getNotifications(limit) {
-    return H.session().then(function (me) {
-      if (!me) return [];
-      return db().then(function (d) {
-        return d.from('tuition_notifications').select('*')
-          .eq('user_id', me.id).eq('is_read', false)
-          .order('created_at', { ascending: false }).limit(limit || 20)
-          .then(err);
-      });
-    });
+  /* ---------- tutors ---------- */
+  var TUTOR_OLD = 'id,full_name,institution,experience,subjects,areas,bio,featured,created_at';
+  function photoUrl(path) {
+    return path ? sb().storage.from('tutor-photos').getPublicUrl(path).data.publicUrl : '';
   }
-  function unreadCount() { return getNotifications(50).then(function (n) { return n.length; }); }
-  function markAllRead() {
-    return H.session().then(function (me) {
-      if (!me) return;
-      return db().then(function (d) {
-        return d.from('tuition_notifications').update({ is_read: true })
-          .eq('user_id', me.id).eq('is_read', false).then(err);
-      });
-    });
+  function withPhoto(t) { if (t) t.photoUrl = photoUrl(t.photo_path); return t; }
+  async function tutors(o) {
+    o = o || {};
+    var rows;
+    if (await ready()) {
+      rows = unwrap(await sb().rpc('tn_tutors', { p_search: o.search || null, p_limit: o.limit || 24, p_offset: o.offset || 0, p_id: o.id || null }));
+    } else {
+      var q = sb().from('tutor_profiles').select(TUTOR_OLD).eq('verification_status', 'verified').eq('suspended', false);
+      if (o.id) q = q.eq('id', o.id);
+      var term = clean(o.search);
+      if (term) q = q.or(['full_name', 'subjects', 'institution', 'areas'].map(function (c) { return c + '.ilike.%' + term + '%'; }).join(','));
+      var from = o.offset || 0;
+      rows = unwrap(await q.order('featured', { ascending: false }).order('created_at', { ascending: false }).range(from, from + (o.limit || 24) - 1));
+    }
+    return (rows || []).map(withPhoto);
   }
-
-  function renderHeaderActions() {
-    var wrap = document.getElementById('tnHeaderActions');
-    if (!wrap) return Promise.resolve();
-    return H.session().then(function (me) {
-      if (!me) {
-        wrap.innerHTML =
-          '<a class="tn-btn tn-btn--outline tn-btn--sm" href="index.html">লগইন</a>' +
-          '<a class="tn-btn tn-btn--primary tn-btn--sm" href="index.html">রেজিস্টার</a>';
-        return;
+  async function myTutor(uid) {
+    return withPhoto(unwrap(await sb().from('tutor_profiles').select('*').eq('user_id', uid).maybeSingle()));
+  }
+  async function upload(bucket, uid, name, blob, type) {
+    var path = uid + '/' + name;
+    unwrap(await sb().storage.from(bucket).upload(path, blob, { contentType: type, upsert: false }));
+    return path;
+  }
+  async function saveTutor(uid, v, photo, doc) {
+    var isReady = await ready();
+    var old = await myTutor(uid);
+    var row = {
+      full_name: v.full_name, phone: v.phone, institution: v.institution, experience: +v.experience || 0,
+      subjects: v.subjects, areas: v.areas, bio: v.bio
+    };
+    if (isReady) {
+      row.department = v.department; row.class_levels = v.class_levels;
+      row.teaching_mode = v.teaching_mode; row.expected_salary = v.expected_salary;
+      if (photo) row.photo_path = await upload('tutor-photos', uid, 'photo-' + Date.now() + '.jpg', photo, 'image/jpeg');
+    }
+    if (doc) {
+      var ext = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg' }[doc.type] || 'jpg';
+      row.document_path = await upload('tuition-docs', uid, 'doc-' + Date.now() + '.' + ext, doc, doc.type);
+    }
+    if (old) {
+      if (old.verification_status === 'rejected') row.verification_status = 'pending';
+      mustChange(await sb().from('tutor_profiles').update(row).eq('id', old.id).select('id'));
+      if (row.photo_path && old.photo_path) {
+        try { await sb().storage.from('tutor-photos').remove([old.photo_path]); } catch (e) { /* পুরনো ছবি থেকে গেলে ক্ষতি নেই */ }
       }
-      var initial = (me.email || 'U').charAt(0).toUpperCase();
-      wrap.innerHTML =
-        '<div class="tn-bell" id="tnBell"><button class="tn-bell__btn" id="tnBellBtn" aria-label="নোটিফিকেশন">🔔</button></div>' +
-        '<div class="tn-profile-menu">' +
-          '<button class="tn-avatar" id="tnAvatarBtn" aria-label="প্রোফাইল">' + initial + '</button>' +
-          '<div class="tn-profile-dropdown" id="tnProfileDropdown">' +
-            '<a href="#dashboard">📊 ড্যাশবোর্ড</a>' +
-            '<a href="#post">➕ টিউশন পোস্ট</a>' +
-            '<a href="#become-tutor">🎓 টিউটর হন</a>' +
-            '<div class="tn-divider"></div>' +
-            '<button id="tnSignOut">🚪 লগআউট</button>' +
-          '</div>' +
-        '</div>';
-      var panel = document.createElement('div');
-      panel.className = 'tn-notif-panel';
-      panel.id = 'tnNotifPanel';
-      document.getElementById('tnBell').appendChild(panel);
-      document.getElementById('tnBellBtn').addEventListener('click', function () {
-        panel.classList.toggle('is-open');
-        if (panel.classList.contains('is-open')) loadNotifPanel(panel);
-      });
-      document.getElementById('tnAvatarBtn').addEventListener('click', function () {
-        document.getElementById('tnProfileDropdown').classList.toggle('is-open');
-      });
-      document.getElementById('tnSignOut').addEventListener('click', function () {
-        H.signOut().then(function () { location.href = 'index.html'; });
-      });
-      refreshBellDot();
-    });
-  }
-  function refreshBellDot() {
-    return unreadCount().then(function (n) {
-      var bell = document.getElementById('tnBell');
-      if (!bell) return;
-      var old = bell.querySelector('.tn-bell__dot');
-      if (old) old.remove();
-      if (n > 0) {
-        var dot = document.createElement('div');
-        dot.className = 'tn-bell__dot';
-        dot.textContent = n > 9 ? '9+' : n;
-        bell.appendChild(dot);
-      }
-    });
-  }
-  function loadNotifPanel(panel) {
-    panel.innerHTML = '<div style="padding:14px"><div class="tn-skel__bar"></div></div>';
-    getNotifications(20).then(function (ns) {
-      if (!ns.length) {
-        panel.innerHTML = '<div class="tn-empty" style="padding:22px 12px"><div class="tn-empty__icon">🔕</div><div class="tn-empty__title">নোটিফিকেশন নেই</div></div>';
-        return;
-      }
-      panel.innerHTML = ns.map(function (n) {
-        return '<div class="tn-notif is-unread">' +
-          '<div><div class="tn-notif__title">' + esc(n.title) + '</div>' +
-          '<div class="tn-notif__body">' + esc(n.body).slice(0, 80) + '</div>' +
-          '<div class="tn-notif__time">' + new Date(n.created_at).toLocaleString('bn-BD') + '</div></div>' +
-        '</div>';
-      }).join('');
-      markAllRead().then(refreshBellDot);
-    });
+    } else {
+      row.user_id = uid;
+      unwrap(await sb().from('tutor_profiles').insert(row).select('id'));
+    }
+    return myTutor(uid);
   }
 
-  function applyToPost(postId) {
-    return H.session().then(function (me) {
-      if (!me) throw new Error('আবেদন করতে আগে লগইন করুন');
-      return db().then(function (d) {
-        return d.from('tutor_profiles').select('id').eq('user_id', me.id).maybeSingle().then(err)
-          .then(function (tp) {
-            if (!tp) throw new Error('আবেদন করতে আগে টিউটর হিসেবে রেজিস্টার করুন (#become-tutor)');
-            return d.from('tuition_applications').select('id').eq('tutor_profile_id', tp.id).eq('tuition_post_id', postId).maybeSingle().then(err)
-              .then(function (existing) {
-                if (existing) throw new Error('আপনি এই পোস্টে ইতিমধ্যে আবেদন করেছেন');
-                return d.from('tuition_applications').insert({
-                  tuition_post_id: postId,
-                  tutor_profile_id: tp.id,
-                  message: '',
-                  proposed_rate: null,
-                  status: 'pending'
-                }).then(err);
-              });
-          });
-      });
-    });
+  /* ---------- applications ---------- */
+  async function myApplications(tutor) {
+    if (!tutor) return [];
+    if (await ready()) return unwrap(await sb().rpc('tn_my_applications')) || [];
+    var rows = unwrap(await sb().from('tuition_applications').select('*,tuition_posts(id,title,salary,category,status,area)')
+      .eq('tutor_profile_id', tutor.id).order('created_at', { ascending: false }));
+    return (rows || []).map(function (a) { a.post = a.tuition_posts || {}; return a; });
   }
-  function createPost(v) {
-    return H.session().then(function (me) {
-      if (!me) throw new Error('লগইন করুন');
-      return db().then(function (d) {
-        return d.from('tuition_posts').insert({
-          title: v.title, category: v.category, class_level: v.classLevel,
-          subjects: v.subjects, medium: v.medium, area: v.area,
-          days: v.days, salary: v.salary, verified_only: v.verifiedOnly,
-          description: v.description, address: v.address, contact: v.contact,
-          status: 'pending', created_by: me.id
-        }).then(err);
+  async function receivedApplications(uid) {
+    var rows;
+    if (await ready()) {
+      rows = unwrap(await sb().rpc('tn_received_applications')) || [];
+    } else {
+      var mine = await myPosts(uid);
+      if (!mine.length) return [];
+      var byId = {};
+      mine.forEach(function (p) { byId[p.id] = p; });
+      rows = unwrap(await sb().from('tuition_applications')
+        .select('*,tutor_profiles(id,full_name,institution,experience,subjects,verification_status)')
+        .in('tuition_post_id', Object.keys(byId)).order('created_at', { ascending: false })) || [];
+      rows.forEach(function (a) {
+        a.post = byId[a.tuition_post_id] || {};
+        a.tutor = a.tutor_profiles || {};
+        a.tutor.verified = a.tutor.verification_status === 'verified';
       });
-    });
+    }
+    rows.forEach(function (a) { withPhoto(a.tutor); });
+    return rows;
   }
-  function registerTutor(v) {
-    return H.session().then(function (me) {
-      if (!me) throw new Error('লগইন করুন');
-      return db().then(function (d) {
-        return d.from('tutor_profiles').upsert({
-          user_id: me.id, full_name: v.fullName, phone: v.phone,
-          institution: v.institution, experience: v.experience ? +v.experience : 0,
-          subjects: v.subjects, areas: v.areas, bio: v.bio,
-          verification_status: 'pending', suspended: false, featured: false
-        }, { onConflict: 'user_id' }).then(err);
-      });
-    });
+  async function apply(postId, tutorId, message) {
+    var r = await sb().from('tuition_applications')
+      .insert({ tuition_post_id: postId, tutor_profile_id: tutorId, message: message || '', status: 'pending' });
+    if (!r.error) return;
+    if (r.error.code !== '23505' && !/duplicate|unique/i.test(r.error.message || '')) throw r.error;
+    var old = unwrap(await sb().from('tuition_applications').select('id,status')
+      .eq('tuition_post_id', postId).eq('tutor_profile_id', tutorId).maybeSingle());
+    if (!old || old.status !== 'withdrawn') throw new Error('আপনি এই পোস্টে আগেই আবেদন করেছেন');
+    mustChange(await sb().from('tuition_applications').update({ status: 'pending', message: message || '' }).eq('id', old.id).select('id'));
   }
-  function uploadDoc(file) {
-    return H.session().then(function (me) {
-      if (!me) throw new Error('লগইন করুন');
-      return db().then(function (d) {
-        var path = me.id + '/' + file.name;
-        return d.storage.from('tuition-docs').upload(path, file, { upsert: true }).then(err);
-      });
-    });
+  async function setApplication(id, s) {
+    return mustChange(await sb().from('tuition_applications').update({ status: s }).eq('id', id).select('id'));
   }
 
-  window.TuitionData = {
-    init: init,
-    _db: db,
-    getStats: getStats,
-    searchPosts: searchPosts,
-    searchTutors: searchTutors,
-    getFeaturedTutors: getFeaturedTutors,
-    getLatestPosts: getLatestPosts,
-    renderPostCards: renderPostCards,
-    renderTutorCards: renderTutorCards,
-    getNotifications: getNotifications,
-    refreshBellDot: refreshBellDot,
-    markAllRead: markAllRead,
-    applyToPost: applyToPost,
-    createPost: createPost,
-    registerTutor: registerTutor,
-    uploadDoc: uploadDoc
+  /* ---------- saved ---------- */
+  async function savedIds(uid) {
+    var r = await sb().from('saved_tuition_posts').select('tuition_post_id').eq('user_id', uid);
+    var map = {};
+    (r.data || []).forEach(function (x) { map[x.tuition_post_id] = true; });
+    return map;
+  }
+  async function setSaved(uid, postId, on) {
+    var t = sb().from('saved_tuition_posts');
+    var r = on ? await t.insert({ user_id: uid, tuition_post_id: postId })
+      : await t.delete().eq('user_id', uid).eq('tuition_post_id', postId);
+    if (r.error && !(on && r.error.code === '23505')) throw r.error;
+  }
+  async function savedPosts(uid) {
+    var ids = Object.keys(await savedIds(uid));
+    if (!ids.length) return [];
+    var r = await selectPosts(function (cols) { return sb().from('tuition_posts').select(cols).in('id', ids).order('created_at', { ascending: false }); });
+    return r.data || [];
+  }
+
+  /* ---------- stats / notifications / reports ---------- */
+  async function stats() {
+    if (await ready()) return unwrap(await sb().rpc('tn_stats'));
+    var r = await Promise.all([
+      sb().from('tuition_posts').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
+      sb().from('tutor_profiles').select('id', { count: 'exact', head: true }).eq('verification_status', 'verified')
+    ]);
+    return { posts: r[0].count || 0, tutors: r[1].count || 0, applications: null, matches: null };
+  }
+  async function notifications(uid) {
+    return unwrap(await sb().from('tuition_notifications').select('*').eq('user_id', uid)
+      .order('created_at', { ascending: false }).limit(25)) || [];
+  }
+  async function markAllRead(uid) {
+    unwrap(await sb().from('tuition_notifications').update({ is_read: true }).eq('user_id', uid).eq('is_read', false));
+  }
+  async function report(uid, type, id, reason, details) {
+    unwrap(await sb().from('tuition_reports').insert({ reporter_id: uid, target_type: type, target_id: id, reason: reason, details: details || null }));
+  }
+
+  /* ---------- admin ---------- */
+  async function adminData() {
+    var r = await Promise.all([
+      sb().from('tutor_profiles').select('*').order('created_at', { ascending: true }).limit(500),
+      selectPosts(function (cols) { return sb().from('tuition_posts').select(cols).eq('status', 'pending').order('created_at', { ascending: true }).limit(100); }),
+      sb().from('tuition_reports').select('*').eq('status', 'open').order('created_at', { ascending: true }).limit(100),
+      stats()
+    ]);
+    return { tutors: (unwrap(r[0]) || []).map(withPhoto), posts: r[1].data || [], reports: unwrap(r[2]) || [], stats: r[3] };
+  }
+  async function updateTutor(id, patch) {
+    return mustChange(await sb().from('tutor_profiles').update(patch).eq('id', id).select('id'));
+  }
+  async function updateReport(id, s) {
+    return mustChange(await sb().from('tuition_reports').update({ status: s }).eq('id', id).select('id'));
+  }
+  async function documentUrl(t) {
+    var path = t.document_path;
+    var bucket = sb().storage.from('tuition-docs');
+    if (!path) {
+      /* আগের আপলোডে পথ সেভ হতো না — টিউটরের ফোল্ডার থেকে খুঁজি */
+      var files = unwrap(await bucket.list(t.user_id));
+      if (files && files.length) path = t.user_id + '/' + files[files.length - 1].name;
+    }
+    if (!path) throw new Error('কোনো ডকুমেন্ট পাওয়া যায়নি');
+    return unwrap(await bucket.createSignedUrl(path, 300)).signedUrl;
+  }
+
+  return {
+    ready: ready, posts: posts, post: post, myPosts: myPosts, applicantCounts: applicantCounts, savePost: savePost,
+    setPostStatus: setPostStatus, deletePost: deletePost, contact: contact,
+    tutors: tutors, myTutor: myTutor, saveTutor: saveTutor,
+    myApplications: myApplications, receivedApplications: receivedApplications, apply: apply, setApplication: setApplication,
+    savedIds: savedIds, setSaved: setSaved, savedPosts: savedPosts,
+    stats: stats, notifications: notifications, markAllRead: markAllRead, report: report,
+    adminData: adminData, updateTutor: updateTutor, updateReport: updateReport, documentUrl: documentUrl
   };
 })();

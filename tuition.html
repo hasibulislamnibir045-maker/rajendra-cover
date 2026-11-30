@@ -5,519 +5,261 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tuition Hub — রাজেন্দ্র কলেজ, ফরিদপুর</title>
   <meta name="description" content="Tuition Hub — যাচাইকৃত টিউটর খুঁজুন, টিউশন পোস্ট করুন। শিক্ষার্থী, অভিভাবক ও শিক্ষকদের নির্ভরযোগ্য প্ল্যাটফর্ম।" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#1877f2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="logo.png" />
-  <link rel="stylesheet" href="tuition.css?v=5" />
+  <link rel="stylesheet" href="tuition.css?v=6" />
 </head>
 <body>
 
-  <header class="tn-header">
-    <div class="tn-container tn-header__inner">
-      <a class="tn-logo" href="#home">
-        <img src="logo.png" alt="Tuition Hub" class="tn-logo__img" />
-        <span class="tn-logo__text">Tuition Hub</span>
-      </a>
-      <button class="tn-nav-toggle" id="tnNavToggle" aria-label="মেনু">☰</button>
-      <nav class="tn-nav" id="tnNav">
-        <a href="#home" data-view="home" class="is-active">হোম</a>
-        <a href="#finder" data-view="finder">টিউশন খুঁজুন</a>
-        <a href="#tutors" data-view="tutors">ভেরিফায়েড টিউটর</a>
-        <a href="#post" data-view="post">টিউশন পোস্ট</a>
-        <a href="#become-tutor" data-view="become-tutor">টিউটর হন</a>
-        <a href="#dashboard" data-view="dashboard">ড্যাশবোর্ড</a>
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="logo" href="#home">Tuition<span>Hub</span></a>
+      <nav class="topnav" aria-label="প্রধান মেনু">
+        <a href="#home" data-nav="home">হোম</a>
+        <a href="#finder" data-nav="finder">টিউশন খুঁজুন</a>
+        <a href="#tutors" data-nav="tutors">ভেরিফায়েড টিউটর</a>
+        <a href="#post" data-nav="post">টিউশন পোস্ট</a>
+        <a href="#become-tutor" data-nav="become-tutor">টিউটর হন</a>
+        <a href="#dashboard" data-nav="dashboard">ড্যাশবোর্ড</a>
       </nav>
-      <div class="tn-header__actions" id="tnHeaderActions"></div>
+      <div class="top__actions" id="headerActions"></div>
     </div>
   </header>
 
-  <main>
-    <!-- ============ VIEW: HOME ============ -->
-    <section class="tn-view is-active" id="view-home">
-      <div class="tn-hero">
-        <div class="tn-container">
-          <div class="tn-hero__inner">
-            <h1 class="tn-hero__title">সঠিক টিউশন খুঁজুন, গড়ুন সুন্দর ভবিষ্যৎ</h1>
-            <p class="tn-hero__sub">শিক্ষার্থী, অভিভাবক ও দক্ষ শিক্ষকদের জন্য একটি নির্ভরযোগ্য প্ল্যাটফর্ম।</p>
-            <div class="tn-hero__cta">
-              <a class="tn-btn tn-btn--primary" href="#post">টিউশন পোস্ট করুন</a>
-              <a class="tn-btn tn-btn--outline" href="#finder">টিউশন খুঁজুন</a>
-            </div>
-            <form class="tn-search" id="tnHeroSearch">
-              <input type="search" id="tnHeroSearchInput" placeholder="কোন বিষয়ের টিউশন খুঁজছেন?" aria-label="টিউশন খুঁজুন" />
-              <button type="submit" class="tn-btn tn-btn--primary" aria-label="খুঁজুন">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-              </button>
-            </form>
-            <div class="tn-search-filter-pills">
-              <label class="tn-search-pill">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                <select id="hFilterClass" aria-label="ক্লাস">
-                  <option value="">সব ক্লাস</option>
-                  <option>Class 6-10</option><option>HSC</option><option>Honours</option><option>Degree</option><option>Masters</option>
-                </select>
-              </label>
-              <label class="tn-search-pill">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                <select id="hFilterSubject" aria-label="বিষয়">
-                  <option value="">সব বিষয়</option>
-                  <option>গণিত</option><option>পদার্থবিজ্ঞান</option><option>রসায়ন</option><option>জীববিজ্ঞান</option><option>ইংরেজি</option><option>বাংলা</option><option>ICT</option>
-                </select>
-              </label>
-              <label class="tn-search-pill">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                <select id="hFilterLocation" aria-label="এলাকা">
-                  <option value="">সব এলাকা</option>
-                  <option>ফরিদপুর সদর</option><option>জহুরনগর</option><option>কানাইপুর</option><option>আলফানগর</option><option>মোস্তফাপুর</option>
-                </select>
-              </label>
-            </div>
+  <main id="main">
+    <!-- ============ হোম ============ -->
+    <section class="view" id="view-home">
+      <div class="wrap">
+        <div class="hero">
+          <h1>সঠিক টিউটর, সঠিক টিউশন</h1>
+          <p>রাজেন্দ্র কলেজ, ফরিদপুরের শিক্ষার্থী ও অভিভাবকদের জন্য যাচাইকৃত টিউশন প্ল্যাটফর্ম।</p>
+          <form class="searchbar" id="heroSearch" role="search">
+            <i data-ic="search"></i>
+            <input type="search" id="heroQ" placeholder="বিষয়, ক্লাস বা এলাকা লিখুন" aria-label="টিউশন খুঁজুন" />
+            <button type="submit" class="btn btn--primary">খুঁজুন</button>
+          </form>
+          <div class="hero__cta">
+            <a class="btn btn--white" href="#post"><i data-ic="plus"></i>টিউটর চাই</a>
+            <a class="btn btn--glass" href="#become-tutor"><i data-ic="cap"></i>টিউটর হতে চাই</a>
           </div>
         </div>
-      </div>
 
-      <div class="tn-container">
-        <div class="tn-stats" id="tnStats">
-          <div class="tn-stat"><div class="tn-stat__num tn-skel__bar tn-skel__bar--sm" style="margin:0 auto 6px"></div><div class="tn-stat__label">&nbsp;</div></div>
-          <div class="tn-stat"><div class="tn-stat__num tn-skel__bar tn-skel__bar--sm" style="margin:0 auto 6px"></div><div class="tn-stat__label">&nbsp;</div></div>
-          <div class="tn-stat"><div class="tn-stat__num tn-skel__bar tn-skel__bar--sm" style="margin:0 auto 6px"></div><div class="tn-stat__label">&nbsp;</div></div>
-          <div class="tn-stat"><div class="tn-stat__num tn-skel__bar tn-skel__bar--sm" style="margin:0 auto 6px"></div><div class="tn-stat__label">&nbsp;</div></div>
+        <div class="cats" id="homeCats">
+          <button type="button" data-cat="বাসায় টিউশন"><span class="c0"><i data-ic="home"></i></span>বাসায়</button>
+          <button type="button" data-cat="অনলাইন টিউশন"><span class="c1"><i data-ic="monitor"></i></span>অনলাইন</button>
+          <button type="button" data-cat="কোচিং সেন্টারে পড়ানোর জন্য"><span class="c2"><i data-ic="school"></i></span>কোচিং</button>
+          <button type="button" data-cat="গৃহ শিক্ষক / অভিভাবকের"><span class="c3"><i data-ic="users"></i></span>গৃহশিক্ষক</button>
+          <button type="button" data-cat="বিশেষ যত্ন / দুর্বল শিক্ষার্থীর"><span class="c4"><i data-ic="heart"></i></span>বিশেষ যত্ন</button>
+          <button type="button" data-cat="কম্পিউটার / প্রোগ্রামিং"><span class="c5"><i data-ic="code"></i></span>কম্পিউটার</button>
         </div>
-      </div>
 
-      <!-- সাম্প্রতিক টিউশন -->
-      <section class="tn-section tn-container">
-        <div class="tn-section__head">
-          <div>
-            <h2 class="tn-section__title"><span class="tn-title-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6L5.7 21l2.3-7.2L2 9.2h7.6z"/></svg></span> সাম্প্রতিক টিউশন পোস্ট</h2>
-            <p class="tn-section__sub">নতুন যাচাইকৃত টিউশনগুলো</p>
-          </div>
-          <a class="tn-btn tn-btn--ghost tn-btn--sm" href="#finder">সব দেখুন →</a>
-        </div>
-        <div class="tn-grid tn-grid--posts" id="tnLatestPosts">
-          <div class="tn-skel"><div class="tn-skel__bar tn-skel__bar--title"></div><div class="tn-skel__bar"></div><div class="tn-skel__bar tn-skel__bar--md"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div>
-          <div class="tn-skel"><div class="tn-skel__bar tn-skel__bar--title"></div><div class="tn-skel__bar"></div><div class="tn-skel__bar tn-skel__bar--md"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div>
-          <div class="tn-skel"><div class="tn-skel__bar tn-skel__bar--title"></div><div class="tn-skel__bar"></div><div class="tn-skel__bar tn-skel__bar--md"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div>
-        </div>
-      </section>
+        <div class="stats" id="stats" hidden></div>
 
-      <!-- ফিচার্ড টিউটর -->
-      <section class="tn-section tn-container">
-        <div class="tn-section__head">
-          <div>
-            <h2 class="tn-section__title"><span class="tn-title-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span> ফিচার্ড ভেরিফায়েড টিউটর</h2>
-            <p class="tn-section__sub">অ্যাডমিন-যাচাইকৃত শিক্ষকদের তালিকা</p>
-          </div>
-          <a class="tn-btn tn-btn--ghost tn-btn--sm" href="#tutors">সব দেখুন →</a>
+        <div class="sec">
+          <h2>ভেরিফায়েড টিউটর</h2>
+          <a href="#tutors">সব দেখুন</a>
         </div>
-        <div class="tn-grid tn-grid--tutors" id="tnFeaturedTutors">
-          <div class="tn-skel"><div class="tn-skel__row"><div class="tn-skel__bar tn-skel__avatar"></div><div style="flex:1"><div class="tn-skel__bar tn-skel__bar--sm"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div></div><div class="tn-skel__bar"></div></div>
-          <div class="tn-skel"><div class="tn-skel__row"><div class="tn-skel__bar tn-skel__avatar"></div><div style="flex:1"><div class="tn-skel__bar tn-skel__bar--sm"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div></div><div class="tn-skel__bar"></div></div>
-          <div class="tn-skel"><div class="tn-skel__row"><div class="tn-skel__bar tn-skel__avatar"></div><div style="flex:1"><div class="tn-skel__bar tn-skel__bar--sm"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div></div><div class="tn-skel__bar"></div></div>
-          <div class="tn-skel"><div class="tn-skel__row"><div class="tn-skel__bar tn-skel__avatar"></div><div style="flex:1"><div class="tn-skel__bar tn-skel__bar--sm"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div></div><div class="tn-skel__bar"></div></div>
-        </div>
-      </section>
+        <div class="strip" id="homeTutors"></div>
 
-      <!-- কেন Tuition Hub -->
-      <section class="tn-section tn-container">
-        <div class="tn-section__head">
-          <div>
-            <h2 class="tn-section__title"><span class="tn-title-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> কেন Tuition Hub?</h2>
-          </div>
+        <div class="sec">
+          <h2>নতুন টিউশন</h2>
+          <a href="#finder">সব দেখুন</a>
         </div>
-        <div class="tn-why">
-          <div class="tn-why__card">
-            <div class="tn-why__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
-            <h4>যাচাইকৃত টিউটর</h4>
-            <p>প্রত্যেক টিউটরের ডকুমেন্ট অ্যাডমিন যাচাই করে তারপর ভেরিফায়েড ব্যাজ দেওয়া হয়।</p>
-          </div>
-          <div class="tn-why__card">
-            <div class="tn-why__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-            <h4>দ্রুত খোঁজ</h4>
-            <p>বিষয়, ক্লাস ও এলাকা অনুযায়ী সঠিক টিউশন কয়েক সেকেন্ডেই খুঁজে পাবেন।</p>
-          </div>
-          <div class="tn-why__card">
-            <div class="tn-why__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m22 5-10 6L2 5"/></svg></div>
-            <h4>নিরাপদ আবেদন</h4>
-            <p>মোবাইল নম্বর সবসময় প্রাইভেট থাকে — শুধু অ্যাডমিন দেখতে পারে।</p>
-          </div>
-          <div class="tn-why__card">
-            <div class="tn-why__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-4.5-8-11a8 8 0 0 1 16 0c0 6.5-8 11-8 11z"/><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/><path d="m12 9 1 2 2 .2-1.5 1.4.4 2L12 13.6 10.1 15l.4-2L9 11.2l2-.2z"/></svg></div>
-            <h4>সবার জন্য শিক্ষা</h4>
-            <p>রাজেন্দ্র কলেজের শিক্ষার্থীদের নিজস্ব, বিশ্বস্ত টিউশন মার্কেটপ্লেস।</p>
-          </div>
-        </div>
-      </section>
+        <div class="grid grid--jobs" id="homeJobs"></div>
 
-      <!-- কীভাবে কাজ করে -->
-      <section class="tn-section tn-container">
-        <div class="tn-section__head">
-          <div>
-            <h2 class="tn-section__title"><span class="tn-title-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2.5 2.5"/></svg></span> কীভাবে কাজ করে?</h2>
-          </div>
-        </div>
-        <div class="tn-how">
-          <div class="tn-how__step"><div class="tn-how__num">১</div><h4>রেজিস্ট্রেশন</h4><p>লগইন করুন — শিক্ষার্থী বা টিউটর, দুই ভূমিকাতেই একই অ্যাকাউন্ট।</p></div>
-          <div class="tn-how__step"><div class="tn-how__num">২</div><h4>টিউশন খুঁজুন / পোস্ট করুন</h4><p>ফিল্টার দিয়ে টিউশন খুঁজুন, বা প্রয়োজনে নিজের টিউশন পোস্ট করুন।</p></div>
-          <div class="tn-how__step"><div class="tn-how__num">৩</div><h4>আবেদন করুন / গ্রহণ করুন</h4><p>পোস্টে আবেদন পাঠান বা প্রাপ্ত আবেদন শর্টলিস্ট করে গ্রহণ করুন।</p></div>
-          <div class="tn-how__step"><div class="tn-how__num">৪</div><h4>যুক্ত হয়ে পড়া শুরু</h4><p>অ্যাডমিন-নির্দেশিত যোগাযোগে টিউশন শুরু করুন।</p></div>
-        </div>
-      </section>
+        <div class="sec"><h2>কীভাবে কাজ করে?</h2></div>
+        <ol class="steps">
+          <li><b>১</b><div><h3>লগইন করুন</h3><p>পুরো রাজেন্দ্র কলেজ হাবের একটাই অ্যাকাউন্ট।</p></div></li>
+          <li><b>২</b><div><h3>পোস্ট করুন বা খুঁজুন</h3><p>অভিভাবক পোস্ট দেবেন, টিউটর ফিল্টার করে খুঁজবেন।</p></div></li>
+          <li><b>৩</b><div><h3>আবেদন ও বাছাই</h3><p>আবেদনকারীর প্রোফাইল দেখে শর্টলিস্ট বা গ্রহণ করুন।</p></div></li>
+          <li><b>৪</b><div><h3>পড়ানো শুরু</h3><p>অ্যাডমিন যোগাযোগ করিয়ে দেবেন।</p></div></li>
+        </ol>
 
-      <!-- FAQ -->
-      <section class="tn-section tn-container">
-        <div class="tn-section__head">
-          <div>
-            <h2 class="tn-section__title"><span class="tn-title-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span> সাধারণ জিজ্ঞাসা</h2>
-          </div>
-        </div>
-        <div class="tn-faq">
-          <div class="tn-faq__item">
-            <button class="tn-faq__q" type="button">পোস্ট করার পর কত সময়ে অনুমোদন হয়? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-            <div class="tn-faq__a">অ্যাডমিন সাধারণত কয়েক ঘণ্টার মধ্যে পোস্ট যাচাই করে অনুমোদন দেন। অনুমোদনের আগে পোস্ট পাবলিকভাবে দেখা যায় না।</div>
-          </div>
-          <div class="tn-faq__item">
-            <button class="tn-faq__q" type="button">আমার মোবাইল নম্বর কে দেখতে পায়? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-            <div class="tn-faq__a">আপনার মোবাইল নম্বর সম্পূর্ণ প্রাইভেট থাকে — শুধুমাত্র অ্যাডমিন দেখতে পারেন। পাবলিক পোস্টে কেবল ঠিকানা দেখা যায়।</div>
-          </div>
-          <div class="tn-faq__item">
-            <button class="tn-faq__q" type="button">টিউটর ভেরিফিকেশন কীভাবে হয়? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-            <div class="tn-faq__a">টিউটর হিসেবে রেজিস্ট্রেশনের সময় পরিচয়পত্র/শিক্ষাগত ডকুমেন্ট আপলোড করতে হয়। অ্যাডমিন যাচাই করে ভেরিফায়েড ✓ ব্যাজ দিলে নীল টিক বসে।</div>
-          </div>
-          <div class="tn-faq__item">
-            <button class="tn-faq__q" type="button">একই টিউশনে দুইবার আবেদন করা যায়? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-            <div class="tn-faq__a">না — একটি টিউশনে একজন টিউটর একবারই আবেদন করতে পারেন। সিস্টেম ডুপ্লিকেট আবেদন আটকে দেয়।</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CTA -->
-      <section class="tn-section tn-container">
-        <div class="tn-cta-banner">
-          <div>
-            <h3>আজই শুরু করুন Tuition Hub-এর সাথে!</h3>
-            <p>টিউশন পোস্ট করুন অথবা টিউটর হিসেবে যুক্ত হন — সম্পূর্ণ ফ্রি।</p>
-          </div>
-          <a class="tn-cta-banner__btn" href="#post" aria-label="শুরু করুন">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </a>
-        </div>
-      </section>
-    </section>
-
-    <!-- ============ VIEW: FINDER ============ -->
-    <section class="tn-view" id="view-finder">
-      <div class="tn-container tn-section">
-        <div class="tn-section__head">
-          <div>
-            <h2 class="tn-section__title">টিউশন খুঁজুন</h2>
-            <p class="tn-section__sub">ফিল্টার দিয়ে আপনার পছন্দের টিউশন বের করুন</p>
-          </div>
-        </div>
-        <div class="tn-finder">
-          <aside class="tn-filters">
-            <h3 class="tn-filters__title">ফিল্টার</h3>
-            <div class="tn-field">
-              <label for="fCategory">ক্যাটাগরি</label>
-              <select class="tn-select" id="fCategory">
-                <option value="">সব</option>
-                <option>বাসায় টিউশন</option>
-                <option>অনলাইন টিউশন</option>
-                <option>কোচিং সেন্টারে পড়ানোর জন্য</option>
-                <option>গৃহ শিক্ষক / অভিভাবকের</option>
-                <option>বিশেষ যত্ন / দুর্বল শিক্ষার্থীর</option>
-                <option>কম্পিউটার / প্রোগ্রামিং</option>
-              </select>
-            </div>
-            <div class="tn-field">
-              <label for="fClass">ক্লাস</label>
-              <input class="tn-input" id="fClass" placeholder="যেমন: HSC" />
-            </div>
-            <div class="tn-field">
-              <label for="fSubject">বিষয়</label>
-              <input class="tn-input" id="fSubject" placeholder="যেমন: গণিত" />
-            </div>
-            <div class="tn-field">
-              <label for="fSalary">সর্বনিম্ন বেতন (৳)</label>
-              <input class="tn-input" id="fSalary" type="number" min="0" placeholder="3000" />
-            </div>
-            <div class="tn-field">
-              <label class="tn-check"><input type="checkbox" id="fVerifiedOnly" /> শুধু ভেরিফায়েড টিউটর চাই</label>
-            </div>
-            <div class="tn-field">
-              <button class="tn-btn tn-btn--primary tn-btn--block" id="fApply" type="button">প্রয়োগ করুন</button>
-            </div>
-            <div class="tn-field">
-              <button class="tn-btn tn-btn--ghost tn-btn--block" id="fReset" type="button">রিসেট</button>
-            </div>
-          </aside>
-          <div>
-            <div class="tn-toolbar">
-              <span class="tn-toolbar__count" id="fCount">লোড হচ্ছে…</span>
-              <div class="tn-toolbar__right">
-                <select class="tn-select" id="fSort" style="width:auto">
-                  <option value="newest">সর্বশেষ আগে</option>
-                  <option value="salary-high">বেতন বেশি আগে</option>
-                  <option value="salary-low">বেতন কম আগে</option>
-                </select>
-              </div>
-            </div>
-            <div class="tn-grid tn-grid--posts" id="fResults">
-              <div class="tn-skel"><div class="tn-skel__bar tn-skel__bar--title"></div><div class="tn-skel__bar"></div><div class="tn-skel__bar tn-skel__bar--md"></div></div>
-              <div class="tn-skel"><div class="tn-skel__bar tn-skel__bar--title"></div><div class="tn-skel__bar"></div><div class="tn-skel__bar tn-skel__bar--md"></div></div>
-              <div class="tn-skel"><div class="tn-skel__bar tn-skel__bar--title"></div><div class="tn-skel__bar"></div><div class="tn-skel__bar tn-skel__bar--md"></div></div>
-            </div>
-            <div class="tn-loadmore tn-hidden" id="fLoadMoreWrap">
-              <button class="tn-btn tn-btn--ghost" id="fLoadMore" type="button">আরও দেখুন</button>
-            </div>
-          </div>
+        <div class="sec"><h2>সাধারণ জিজ্ঞাসা</h2></div>
+        <div class="faq">
+          <details><summary>পোস্ট করার পর কখন দেখা যাবে?</summary><p>অ্যাডমিন যাচাই করে অনুমোদন দিলে সবার কাছে দেখা যাবে। পোস্ট সম্পাদনা করলে আবার যাচাই হবে।</p></details>
+          <details><summary>আমার মোবাইল নম্বর কে দেখতে পায়?</summary><p>পাবলিক পোস্ট বা প্রোফাইলে মোবাইল নম্বর দেখানো হয় না। অ্যাডমিন দেখতে পারেন, আর আপনি নিজেরটা দেখতে পারেন।</p></details>
+          <details><summary>নীল ভেরিফায়েড ব্যাজ কীভাবে পাব?</summary><p>“টিউটর হন” থেকে ছবি, তথ্য ও পরিচয়পত্র/শিক্ষাগত ডকুমেন্ট জমা দিন। অ্যাডমিন যাচাই করলে প্রোফাইলে নীল ব্যাজ বসবে। পরে নাম বা প্রতিষ্ঠান বদলালে আবার যাচাই হবে।</p></details>
+          <details><summary>একই টিউশনে দুইবার আবেদন করা যায়?</summary><p>না। তবে আবেদন তুলে নিলে আবার করতে পারবেন।</p></details>
         </div>
       </div>
     </section>
 
-    <!-- ============ VIEW: TUTORS ============ -->
-    <section class="tn-view" id="view-tutors">
-      <div class="tn-container tn-section">
-        <div class="tn-section__head">
-          <div>
-            <h2 class="tn-section__title">ভেরিফায়েড টিউটর ডিরেক্টরি</h2>
-            <p class="tn-section__sub">অ্যাডমিন-যাচাইকৃত শিক্ষকদের তালিকা</p>
+    <!-- ============ টিউশন খুঁজুন ============ -->
+    <section class="view" id="view-finder">
+      <div class="wrap">
+        <form class="searchbar searchbar--line" id="finderSearch" role="search">
+          <i data-ic="search"></i>
+          <input type="search" id="fQ" placeholder="বিষয়, ক্লাস বা এলাকা" aria-label="টিউশন খুঁজুন" />
+          <button type="button" class="iconbtn" id="fToggle" aria-expanded="false" aria-controls="filters" aria-label="ফিল্টার"><i data-ic="filter"></i></button>
+        </form>
+        <div class="tabs" id="fCats"></div>
+        <form class="panel filters" id="filters" hidden>
+          <label>ক্লাস<input id="fClass" placeholder="যেমন: HSC" /></label>
+          <label>বিষয়<input id="fSubject" placeholder="যেমন: গণিত" /></label>
+          <label>এলাকা<input id="fArea" list="areaList" placeholder="যেমন: ঝিলটুলী" /></label>
+          <label>সর্বনিম্ন বেতন<input id="fSalary" type="number" min="0" inputmode="numeric" placeholder="3000" /></label>
+          <label class="check"><input type="checkbox" id="fVerified" /> শুধু ভেরিফায়েড টিউটরের জন্য পোস্ট</label>
+          <div class="btnrow">
+            <button type="button" class="btn btn--soft" id="fReset">রিসেট</button>
+            <button type="submit" class="btn btn--primary">ফিল্টার লাগান</button>
           </div>
+        </form>
+        <div class="toolbar">
+          <span class="muted" id="fCount" aria-live="polite"></span>
+          <select id="fSort" aria-label="সাজান">
+            <option value="newest">নতুন আগে</option>
+            <option value="salary-high">বেতন বেশি আগে</option>
+            <option value="salary-low">বেতন কম আগে</option>
+          </select>
         </div>
-        <div class="tn-toolbar">
-          <span class="tn-toolbar__count" id="tCount">লোড হচ্ছে…</span>
-          <div class="tn-toolbar__right">
-            <input class="tn-input" id="tSearch" placeholder="নাম / বিষয় দিয়ে খুঁজুন…" style="width:auto;min-width:180px" />
-          </div>
-        </div>
-        <div class="tn-grid tn-grid--tutors" id="tResults">
-          <div class="tn-skel"><div class="tn-skel__row"><div class="tn-skel__bar tn-skel__avatar"></div><div style="flex:1"><div class="tn-skel__bar tn-skel__bar--sm"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div></div><div class="tn-skel__bar"></div></div>
-          <div class="tn-skel"><div class="tn-skel__row"><div class="tn-skel__bar tn-skel__avatar"></div><div style="flex:1"><div class="tn-skel__bar tn-skel__bar--sm"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div></div><div class="tn-skel__bar"></div></div>
-          <div class="tn-skel"><div class="tn-skel__row"><div class="tn-skel__bar tn-skel__avatar"></div><div style="flex:1"><div class="tn-skel__bar tn-skel__bar--sm"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div></div><div class="tn-skel__bar"></div></div>
-          <div class="tn-skel"><div class="tn-skel__row"><div class="tn-skel__bar tn-skel__avatar"></div><div style="flex:1"><div class="tn-skel__bar tn-skel__bar--sm"></div><div class="tn-skel__bar tn-skel__bar--sm"></div></div></div><div class="tn-skel__bar"></div></div>
-        </div>
-        <div class="tn-loadmore tn-hidden" id="tLoadMoreWrap">
-          <button class="tn-btn tn-btn--ghost" id="tLoadMore" type="button">আরও দেখুন</button>
-        </div>
+        <div class="grid grid--jobs" id="fResults"></div>
+        <button type="button" class="btn btn--soft more" id="fMore" hidden>আরও দেখুন</button>
       </div>
     </section>
 
-    <!-- ============ VIEW: POST ============ -->
-    <section class="tn-view" id="view-post">
-      <div class="tn-container tn-section">
-        <form class="tn-form-card tn-form-card--wide" id="postForm" novalidate>
-          <h2 class="tn-form__title">টিউশন পোস্ট করুন</h2>
-          <p class="tn-form__sub">পোস্ট অ্যাডমিন অনুমোদনের পর সবার কাছে দেখা যাবে</p>
-          <div id="postAuthGate" class="tn-notice tn-notice--warn tn-mb-2 tn-hidden">
-            পোস্ট করতে আগে <a href="index.html">লগইন করুন</a> অথবা রেজিস্ট্রেশন করুন
+    <!-- ============ টিউটর ডিরেক্টরি ============ -->
+    <section class="view" id="view-tutors">
+      <div class="wrap">
+        <div class="pagehead">
+          <h1>ভেরিফায়েড টিউটর <span id="tBadge"></span></h1>
+          <p class="muted">অ্যাডমিন যে টিউটরদের তথ্য যাচাই করেছেন</p>
+        </div>
+        <form class="searchbar searchbar--line" id="tutorSearch" role="search">
+          <i data-ic="search"></i>
+          <input type="search" id="tQ" placeholder="নাম, বিষয়, প্রতিষ্ঠান বা এলাকা" aria-label="টিউটর খুঁজুন" />
+        </form>
+        <div class="tabs" id="tChips"></div>
+        <div class="toolbar"><span class="muted" id="tCount" aria-live="polite"></span></div>
+        <div class="grid grid--tutors" id="tResults"></div>
+        <button type="button" class="btn btn--soft more" id="tMore" hidden>আরও দেখুন</button>
+      </div>
+    </section>
+
+    <!-- ============ টিউটর প্রোফাইল / পোস্টের বিস্তারিত ============ -->
+    <section class="view" id="view-page">
+      <div class="wrap wrap--page" id="pageRoot"></div>
+    </section>
+
+    <!-- ============ টিউশন পোস্ট ============ -->
+    <section class="view" id="view-post">
+      <div class="wrap wrap--form">
+        <div class="pagehead">
+          <h1 id="postHeading">টিউটর চাই — পোস্ট করুন</h1>
+          <p class="muted">অ্যাডমিন অনুমোদনের পর সবার কাছে দেখা যাবে</p>
+        </div>
+        <div id="postGate"></div>
+        <form class="panel form" id="postForm" novalidate>
+          <label>শিরোনাম *<input id="pTitle" maxlength="160" placeholder="যেমন: HSC গণিতের জন্য বাসায় শিক্ষক প্রয়োজন" /><small class="err">অন্তত ১০ অক্ষরের শিরোনাম দিন</small></label>
+          <div class="cols">
+            <label>ক্যাটাগরি *<select id="pCategory"><option value="">বেছে নিন</option></select><small class="err">ক্যাটাগরি বেছে নিন</small></label>
+            <label>ক্লাস / স্তর<input id="pClass" list="classList" placeholder="যেমন: HSC" /></label>
+            <label>বিষয়সমূহ *<input id="pSubjects" placeholder="যেমন: গণিত, পদার্থবিজ্ঞান" /><small class="err">অন্তত একটি বিষয় লিখুন</small></label>
+            <label>মাসিক বেতন (৳) *<input id="pSalary" type="number" min="1" inputmode="numeric" placeholder="4000" /><small class="err">সঠিক বেতন লিখুন</small></label>
+            <label>সপ্তাহে কয়দিন<select id="pDays"><option>১ দিন</option><option>২ দিন</option><option selected>৩ দিন</option><option>৪ দিন</option><option>৫ দিন</option><option>৬ দিন</option></select></label>
+            <label>মাধ্যম<select id="pMedium"><option>বাংলা মাধ্যম</option><option>ইংরেজি মাধ্যম</option><option>দুটোই</option></select></label>
           </div>
-          <div class="tn-form-grid">
-            <div class="tn-field tn-field--full">
-              <label for="pTitle">টিউশনের শিরোনাম *</label>
-              <input class="tn-input" id="pTitle" placeholder="যেমন: বাসায় গিয়ে গণিত পড়ানোর জন্য শিক্ষক প্রয়োজন (HSC ১ম বর্ষের শিক্ষার্থীর জন্য)" />
-              <div class="tn-error-text">অন্তত ১০ অক্ষরের শিরোনাম দিন (৫-৬ শব্দে লিখুন)।</div>
-            </div>
-            <div class="tn-field">
-              <label for="pCategory">ক্যাটাগরি *</label>
-              <select class="tn-select" id="pCategory">
-                <option value="">একটি বেছে নিন</option>
-                <option>বাসায় টিউশন</option>
-                <option>অনলাইন টিউশন</option>
-                <option>কোচিং সেন্টারে পড়ানোর জন্য</option>
-                <option>গৃহ শিক্ষক / অভিভাবকের</option>
-                <option>বিশেষ যত্ন / দুর্বল শিক্ষার্থীর</option>
-                <option>কম্পিউটার / প্রোগ্রামিং</option>
-              </select>
-              <div class="tn-error-text">ক্যাটাগরি বেছে নিন</div>
-            </div>
-            <div class="tn-field">
-              <label for="pClass">ক্লাস / স্তর</label>
-              <input class="tn-input" id="pClass" placeholder="যেমন: HSC" />
-            </div>
-            <div class="tn-field">
-              <label for="pSubjects">বিষয়সমূহ *</label>
-              <input class="tn-input" id="pSubjects" placeholder="যেমন: গণিত, পদার্থবিজ্ঞান" />
-              <div class="tn-error-text">অন্তত একটি বিষয় লিখুন</div>
-            </div>
-            <div class="tn-field">
-              <label for="pDays">সপ্তাহে কয়দিন</label>
-              <select class="tn-select" id="pDays">
-                <option>১ দিন</option><option>২ দিন</option><option>৩ দিন</option>
-                <option>৪ দিন</option><option>৫ দিন</option><option>৬ দিন</option>
-              </select>
-            </div>
-            <div class="tn-field">
-              <label for="pSalary">বেতন (৳) *</label>
-              <input class="tn-input" id="pSalary" type="number" min="0" placeholder="4000" />
-              <div class="tn-error-text">বৈধ বেতন দিন (০-এর বেশি)</div>
-            </div>
-            <div class="tn-field">
-              <label for="pMedium">মাধ্যম</label>
-              <select class="tn-select" id="pMedium">
-                <option>বাংলা মাধ্যম</option><option>ইংরেজি মাধ্যম</option><option>দুটোই</option>
-              </select>
-            </div>
-            <div class="tn-field">
-              <label for="pArea">এলাকা</label>
-              <input class="tn-input" id="pArea" placeholder="যেমন: ফরিদপুর সদর, জহুরনগর" />
-            </div>
-            <div class="tn-field tn-field--full">
-              <label for="pDescription">বিস্তারিত</label>
-              <textarea class="tn-textarea" id="pDescription" placeholder="শিক্ষার্থীর প্রয়োজন, সময়সূচি, বিশেষ শর্ত ইত্যাদি…"></textarea>
-            </div>
-            <div class="tn-field tn-field--full">
-              <label for="pAddress">ঠিকানা (পোস্টে পাবলিক দেখাবে)</label>
-              <input class="tn-input" id="pAddress" placeholder="রাস্তা/মহল্লা লিখুন — যেমন: জহুরনগর, রাজেন্দ্র কলেজ সংলগ্ন" />
-            </div>
-            <div class="tn-field tn-field--full">
-              <label for="pContact">মোবাইল (প্রাইভেট — শুধু অ্যাডমিন দেখবে)</label>
-              <input class="tn-input" id="pContact" placeholder="01XXXXXXXXX" />
-            </div>
-            <div class="tn-field tn-field--full">
-              <label class="tn-check"><input type="checkbox" id="pVerifiedOnly" /> শুধুমাত্র ভেরিফায়েড টিউটরদের আবেদন করতে দিন</label>
-            </div>
-          </div>
-          <div class="tn-mt-2">
-            <button class="tn-btn tn-btn--primary tn-btn--block" type="submit" id="postSubmit">পোস্ট করুন</button>
-          </div>
-          <div id="postResult" class="tn-mt-2"></div>
+          <label>এলাকা<input id="pArea" list="areaList" placeholder="যেমন: ঝিলটুলী, ফরিদপুর" /></label>
+          <label>ঠিকানা <span class="hint">(পোস্টে সবাই দেখবে)</span><input id="pAddress" placeholder="রাস্তা / মহল্লা" /></label>
+          <label>মোবাইল * <span class="hint">(প্রাইভেট — শুধু অ্যাডমিন দেখবে)</span><input id="pContact" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" /><small class="err">১১ সংখ্যার মোবাইল নম্বর দিন</small></label>
+          <label>বিস্তারিত<textarea id="pDescription" maxlength="1500" placeholder="শিক্ষার্থীর প্রয়োজন, সময়, বিশেষ শর্ত…"></textarea></label>
+          <label class="check"><input type="checkbox" id="pVerified" /> শুধু ভেরিফায়েড টিউটর আবেদন করতে পারবেন</label>
+          <button class="btn btn--primary btn--block" type="submit" id="postSubmit">পোস্ট করুন</button>
+          <div id="postResult" aria-live="polite"></div>
         </form>
       </div>
     </section>
 
-    <!-- ============ VIEW: BECOME TUTOR ============ -->
-    <section class="tn-view" id="view-become-tutor">
-      <div class="tn-container tn-section">
-        <form class="tn-form-card tn-form-card--wide" id="tutorForm" novalidate>
-          <h2 class="tn-form__title">টিউটর হিসেবে রেজিস্ট্রেশন</h2>
-          <p class="tn-form__sub">আপনার তথ্য যাচাই করে ভেরিফায়েড ✓ ব্যাজ দেওয়া হবে</p>
-          <div id="tutorAuthGate" class="tn-notice tn-notice--warn tn-mb-2 tn-hidden">
-            রেজিস্ট্রেশন করতে আগে <a href="index.html">লগইন করুন</a> অথবা রেজিস্ট্রেশন করুন
-          </div>
-          <div class="tn-form-grid">
-            <div class="tn-field">
-              <label for="tuName">আপনার নাম *</label>
-              <input class="tn-input" id="tuName" placeholder="যেমন: মোঃ হাসিবুল ইসলাম" />
-              <div class="tn-error-text">নাম লিখুন</div>
-            </div>
-            <div class="tn-field">
-              <label for="tuPhone">মোবাইল *</label>
-              <input class="tn-input" id="tuPhone" placeholder="01XXXXXXXXX" />
-              <div class="tn-error-text">সঠিক মোবাইল নম্বর দিন</div>
-            </div>
-            <div class="tn-field">
-              <label for="tuInstitution">শিক্ষাগত প্রতিষ্ঠান *</label>
-              <input class="tn-input" id="tuInstitution" list="institutionList" placeholder="যেমন: রাজেন্দ্র কলেজ, ফরিদপুর" />
-              <datalist id="institutionList">
-                <option value="রাজেন্দ্র কলেজ, ফরিদপুর"></option>
-                <option value="ফরিদপুর মেডিকেল কলেজ"></option>
-                <option value="সরকারি রাজেন্দ্র কলেজ (অনার্স)"></option>
-                <option value="ফরিদপুর পলিটেকনিক ইনস্টিটিউট"></option>
-                <option value="জাহাঙ্গীরনগর বিশ্ববিদ্যালয়"></option>
-                <option value="ঢাকা বিশ্ববিদ্যালয়"></option>
-              </datalist>
-              <div class="tn-error-text">প্রতিষ্ঠানের নাম লিখুন</div>
-            </div>
-            <div class="tn-field">
-              <label for="tuExperience">অভিজ্ঞতা (বছর)</label>
-              <input class="tn-input" id="tuExperience" type="number" min="0" placeholder="2" />
-            </div>
-            <div class="tn-field tn-field--full">
-              <label for="tuSubjects">বিষয়সমূহ *</label>
-              <input class="tn-input" id="tuSubjects" placeholder="যেমন: গণিত, উচ্চতর গণিত, HSC পদার্থবিজ্ঞান" />
-              <div class="tn-error-text">অন্তত একটি বিষয় লিখুন</div>
-            </div>
-            <div class="tn-field tn-field--full">
-              <label for="tuAreas">পছন্দের এলাকা</label>
-              <input class="tn-input" id="tuAreas" placeholder="যেমন: ফরিদপুর সদর, জহুরনগর" />
-            </div>
-            <div class="tn-field tn-field--full">
-              <label for="tuBio">নিজের সম্পর্কে</label>
-              <textarea class="tn-textarea" id="tuBio" placeholder="পড়ানোর ধরন, সাফল্য ইত্যাদি…"></textarea>
-            </div>
-            <div class="tn-field tn-field--full">
-              <label>ভেরিফিকেশন ডকুমেন্ট (PDF/JPG/PNG, ৫MB) *</label>
-              <div class="tn-upload" id="tuUpload">
-                <span class="tn-upload__icon">📎</span>
-                <span>ছবিতে ক্লিক করে ডকুমেন্ট আপলোড করুন</span>
-                <div class="tn-upload__file" id="tuFileName"></div>
+    <!-- ============ টিউটর হন / প্রোফাইল সম্পাদনা ============ -->
+    <section class="view" id="view-become-tutor">
+      <div class="wrap wrap--split">
+        <div class="pagehead pagehead--full">
+          <h1 id="tutorHeading">টিউটর হিসেবে যুক্ত হন</h1>
+          <p class="muted">তথ্য যাচাই হলে আপনার প্রোফাইলে নীল ভেরিফায়েড ব্যাজ বসবে</p>
+        </div>
+        <div class="split__main">
+          <div id="tutorGate"></div>
+          <form class="panel form" id="tutorForm" novalidate>
+            <div class="photopick" id="photoPick">
+              <div id="photoPreview"></div>
+              <div>
+                <b>প্রোফাইল ছবি</b>
+                <p class="hint">মুখ পরিষ্কার বোঝা যায় এমন ছবি দিন</p>
+                <label class="btn btn--soft btn--sm filebtn"><i data-ic="camera"></i>ছবি বেছে নিন<input type="file" id="tuPhoto" accept="image/jpeg,image/png,image/webp" /></label>
               </div>
-              <input type="file" id="tuFile" accept=".pdf,.jpg,.jpeg,.png" class="tn-sr-only" />
-              <div class="tn-error-text">ভেরিফিকেশনের জন্য একটি ডকুমেন্ট আপলোড করুন</div>
             </div>
-          </div>
-          <div class="tn-mt-2">
-            <button class="tn-btn tn-btn--primary tn-btn--block" type="submit" id="tutorSubmit">রেজিস্টার করুন</button>
-          </div>
-          <div id="tutorResult" class="tn-mt-2"></div>
-        </form>
+            <div class="cols">
+              <label>পুরো নাম *<input id="tuName" maxlength="80" autocomplete="name" /><small class="err">নাম লিখুন</small></label>
+              <label>মোবাইল * <span class="hint">(প্রাইভেট)</span><input id="tuPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" /><small class="err">১১ সংখ্যার মোবাইল নম্বর দিন</small></label>
+              <label>শিক্ষা প্রতিষ্ঠান *<input id="tuInstitution" list="institutionList" placeholder="সরকারি রাজেন্দ্র কলেজ" /><small class="err">প্রতিষ্ঠানের নাম লিখুন</small></label>
+              <label class="x">বিভাগ ও বর্ষ<input id="tuDepartment" placeholder="যেমন: গণিত, ৩য় বর্ষ" /></label>
+              <label>অভিজ্ঞতা (বছর)<input id="tuExperience" type="number" min="0" max="60" step="0.5" inputmode="decimal" placeholder="2" /></label>
+              <label class="x">পড়ানোর ধরন<select id="tuMode"><option value="">বেছে নিন</option><option>বাসায় গিয়ে</option><option>অনলাইনে</option><option>বাসায় ও অনলাইনে</option><option>কোচিংয়ে</option></select></label>
+            </div>
+            <label>যেসব বিষয় পড়ান * <span class="hint">(কমা দিয়ে)</span><input id="tuSubjects" placeholder="গণিত, উচ্চতর গণিত, পদার্থবিজ্ঞান" /><small class="err">অন্তত একটি বিষয় লিখুন</small></label>
+            <div class="cols">
+              <label class="x">যেসব ক্লাস পড়ান<input id="tuClasses" list="classList" placeholder="৬-১০, HSC" /></label>
+              <label class="x">প্রত্যাশিত বেতন<input id="tuSalary" placeholder="যেমন: ৩০০০–৫০০০ টাকা" /></label>
+            </div>
+            <label>পছন্দের এলাকা<input id="tuAreas" placeholder="ঝিলটুলী, গোয়ালচামট" /></label>
+            <label>নিজের সম্পর্কে<textarea id="tuBio" maxlength="800" placeholder="পড়ানোর ধরন, সাফল্য ইত্যাদি…"></textarea></label>
+            <label class="upload" id="docBox">
+              <i data-ic="doc"></i>
+              <b id="docTitle">পরিচয়পত্র / শিক্ষাগত ডকুমেন্ট *</b>
+              <span class="hint" id="docName">PDF, JPG বা PNG — সর্বোচ্চ ৫MB। শুধু অ্যাডমিন দেখবে।</span>
+              <input type="file" id="tuDoc" accept=".pdf,.jpg,.jpeg,.png" />
+              <small class="err">ডকুমেন্ট আপলোড করুন</small>
+            </label>
+            <button class="btn btn--primary btn--block" type="submit" id="tutorSubmit">জমা দিন</button>
+            <div id="tutorResult" aria-live="polite"></div>
+          </form>
+        </div>
+        <aside class="split__side">
+          <p class="hint">আপনার কার্ড এমন দেখাবে। যাচাই হলে নামের পাশে নীল ব্যাজ বসবে।</p>
+          <div id="cardPreview"></div>
+        </aside>
       </div>
     </section>
 
-    <!-- ============ VIEW: DASHBOARD ============ -->
-    <section class="tn-view" id="view-dashboard">
-      <div class="tn-container tn-section">
-        <div id="tnDashRoot"></div>
-      </div>
+    <!-- ============ ড্যাশবোর্ড ============ -->
+    <section class="view" id="view-dashboard">
+      <div class="wrap" id="dashRoot"></div>
     </section>
   </main>
 
-  <footer class="tn-footer">
-    <div class="tn-container">
-      <div class="tn-footer__bottom">
-        <span>© <span id="tnYear"></span> Tuition Hub — রাজেন্দ্র কলেজ, ফরিদপুর</span>
-        <div class="tn-footer__links">
-          <a href="#home">হোম</a><span class="tn-footer__sep">|</span>
-          <a href="#post">পোস্ট</a><span class="tn-footer__sep">|</span>
-          <a href="#dashboard">ড্যাশবোর্ড</a><span class="tn-footer__sep">|</span>
-          <a href="index.html">সাইটে ফিরুন</a>
-        </div>
-      </div>
+  <footer class="foot">
+    <div class="wrap">
+      <a class="btn btn--soft" href="index.html"><i data-ic="back"></i>হাবে ফিরুন</a>
+      <p>© <span id="year"></span> Tuition Hub — রাজেন্দ্র কলেজ, ফরিদপুর</p>
     </div>
   </footer>
 
+  <nav class="bottomnav" aria-label="নিচের মেনু">
+    <a href="#home" data-nav="home"><i data-ic="home"></i>হোম</a>
+    <a href="#finder" data-nav="finder"><i data-ic="search"></i>টিউশন</a>
+    <a href="#post" data-nav="post" class="bottomnav__post"><span><i data-ic="plus"></i></span>পোস্ট</a>
+    <a href="#tutors" data-nav="tutors"><i data-ic="users"></i>টিউটর</a>
+    <a href="#dashboard" data-nav="dashboard"><i data-ic="grid"></i>আমার</a>
+  </nav>
+
+  <datalist id="areaList">
+    <option value="ঝিলটুলী"></option><option value="গোয়ালচামট"></option><option value="টেপাখোলা"></option><option value="আলিপুর"></option><option value="কমলাপুর"></option><option value="ফরিদপুর সদর"></option><option value="কানাইপুর"></option>
+  </datalist>
+  <datalist id="classList">
+    <option value="Class 1-5"></option><option value="Class 6-10"></option><option value="SSC"></option><option value="HSC"></option><option value="Honours"></option><option value="Degree"></option><option value="Masters"></option>
+  </datalist>
+  <datalist id="institutionList">
+    <option value="সরকারি রাজেন্দ্র কলেজ, ফরিদপুর"></option><option value="ফরিদপুর মেডিকেল কলেজ"></option><option value="ফরিদপুর পলিটেকনিক ইনস্টিটিউট"></option><option value="ফরিদপুর ইঞ্জিনিয়ারিং কলেজ"></option>
+  </datalist>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="hubdb.js"></script>
-  <script src="tuition-data.js"></script>
-  <script src="tuition-app.js"></script>
-  <script src="tuition-dash.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('tnYear').textContent = new Date().getFullYear();
-      document.getElementById('tnNavToggle')?.addEventListener('click', () => {
-        document.getElementById('tnNav').classList.toggle('is-open');
-      });
-      /* FAQ accordion */
-      document.querySelectorAll('.tn-faq__q').forEach(q => {
-        q.addEventListener('click', () => q.closest('.tn-faq__item').classList.toggle('is-open'));
-      });
-      const VIEWS = ['home','finder','tutors','post','become-tutor','dashboard'];
-      function showView(name) {
-        if (!VIEWS.includes(name)) name = 'home';
-        document.querySelectorAll('.tn-view').forEach(v => v.classList.remove('is-active'));
-        document.getElementById('view-' + name)?.classList.add('is-active');
-        document.querySelectorAll('#tnNav a').forEach(a =>
-          a.classList.toggle('is-active', a.dataset.view === name));
-        document.getElementById('tnNav').classList.remove('is-open');
-        window.scrollTo({ top: 0 });
-        window.dispatchEvent(new CustomEvent('tn:viewchange', { detail: { view: name } }));
-      }
-      window.showTuitionView = showView;
-      window.addEventListener('hashchange', () => showView(location.hash.replace('#','') || 'home'));
-      showView(location.hash.replace('#','') || 'home');
-      document.getElementById('tnHeroSearch')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        window.tnFinderSeedQuery = document.getElementById('tnHeroSearchInput').value.trim();
-        const cls = document.getElementById('hFilterClass')?.value || '';
-        const sub = document.getElementById('hFilterSubject')?.value || '';
-        const loc = document.getElementById('hFilterLocation')?.value || '';
-        window.tnHeroFilters = { classLevel: cls, subject: sub, q: loc ? window.tnFinderSeedQuery : window.tnFinderSeedQuery, area: loc };
-        location.hash = '#finder';
-      });
-      if (window.TuitionData) window.TuitionData.init();
-    });
-  </script>
+  <script src="hubdb.js?v=7"></script>
+  <script src="tuition-core.js?v=6"></script>
+  <script src="tuition-data.js?v=6"></script>
+  <script src="tuition-dash.js?v=6"></script>
+  <script src="tuition-app.js?v=6"></script>
 </body>
 </html>
