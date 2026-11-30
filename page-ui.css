@@ -2,23 +2,23 @@
    (not Hub green, not Hut orange — own color system) */
 :root{--bg:#15123a;--panel:rgba(255,255,255,.055);--line:rgba(139,124,248,.28);--text:#eef0ff;--muted:#a6a9cf;--ac:#8b7cf8;--ac2:#4cc9f0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,'Baloo Da 2',sans-serif;color:var(--text);background:var(--bg);min-height:100vh;background-image:radial-gradient(900px 480px at 12% -8%,rgba(139,124,248,.22),transparent 60%),radial-gradient(800px 420px at 90% 0%,rgba(76,201,240,.16),transparent 55%);background-attachment:fixed}
+body{font-family:SolaimanBN,Inter,'Baloo Da 2',sans-serif;color:var(--text);background:var(--bg);min-height:100vh;background-image:radial-gradient(900px 480px at 12% -8%,rgba(139,124,248,.22),transparent 60%),radial-gradient(800px 420px at 90% 0%,rgba(76,201,240,.16),transparent 55%);background-attachment:fixed}
 header{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:rgba(21,18,58,.85);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9;backdrop-filter:blur(10px)}
 .brand{display:flex;gap:12px;align-items:center}
 .lg{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#8b7cf8,#4cc9f0);display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 6px 18px rgba(139,124,248,.35)}
 .lg img{width:100%;height:100%;object-fit:contain}
-h1{font:700 19px 'Baloo Da 2',Inter;letter-spacing:.3px;color:#fff}
+h1{font:700 19px SolaimanBN,'Baloo Da 2',Inter;letter-spacing:.3px;color:#fff}
 .brand p{font-size:11px;color:var(--muted)}
 .hbtns{display:flex;gap:8px;align-items:center}
-.ib{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:7px 14px;cursor:pointer;font:600 13px Inter;text-decoration:none}
+.ib{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:7px 14px;cursor:pointer;font:600 13px SolaimanBN,Inter;text-decoration:none}
 .ib:hover{border-color:var(--ac);box-shadow:0 4px 14px rgba(139,124,248,.25)}
 .hero{max-width:1100px;margin:0 auto;padding:46px 18px 18px;text-align:center}
-.hero h2{font:700 30px/1.35 'Baloo Da 2',Inter;color:#fff}
+.hero h2{font:700 30px/1.35 SolaimanBN,'Baloo Da 2',Inter;color:#fff}
 .hero h2 em{font-style:normal;background:linear-gradient(90deg,#a99cfb,#4cc9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--muted);font-size:15px;margin-top:10px}
 .stats{display:flex;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 24px;min-width:130px;backdrop-filter:blur(6px)}
-.stat b{display:block;font:700 26px 'Baloo Da 2';background:linear-gradient(90deg,#a99cfb,#4cc9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat b{display:block;font:700 26px SolaimanBN,'Baloo Da 2';background:linear-gradient(90deg,#a99cfb,#4cc9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stat span{font-size:12px;color:var(--muted)}
 .wrap{max-width:1100px;margin:0 auto;padding:10px 18px 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
@@ -46,6 +46,6 @@ footer{border-top:1px solid var(--line);padding:18px;text-align:center;color:var
 .hub-card-head b{color:var(--text)}
 .hub-x{color:var(--muted)}
 .hub-sub{color:var(--muted)}
-.me-av{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#8b7cf8,#4cc9f0);display:grid;place-items:center;font:800 22px Inter;color:#0d0b2a;flex:none}
+.me-av{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#8b7cf8,#4cc9f0);display:grid;place-items:center;font:800 22px SolaimanBN,Inter;color:#0d0b2a;flex:none}
 .tme{display:flex;gap:14px;align-items:center}
 @media(max-width:640px){.hero h2{font-size:22px}}
