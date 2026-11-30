@@ -1,0 +1,6 @@
+/* পুরো সাইটের বাংলা লেখার ফন্ট: SolaimanLipi (বিস্তারিত README.txt)
+   unicode-range থাকায় শুধু বাংলা অক্ষর, সংখ্যা, ৳ ও দাঁড়িতে খাটে; ইংরেজি আগের ফন্টেই থাকে। */
+@font-face{font-family:SolaimanBN;src:url('SolaimanLipi-Regular.woff2') format('woff2');font-weight:100 500;font-display:swap;unicode-range:U+0964-0965,U+0980-09FF,U+200C-200D}
+@font-face{font-family:SolaimanBN;src:url('SolaimanLipi-Bold.woff2') format('woff2');font-weight:600 900;font-display:swap;unicode-range:U+0964-0965,U+0980-09FF,U+200C-200D}
+/* বাটন ও ইনপুটের লেখাতেও একই ফন্ট (পেজের নিজের নিয়ম থাকলে সেটাই খাটবে) */
+:where(button,input,select,textarea){font-family:inherit}
