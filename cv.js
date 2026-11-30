@@ -104,6 +104,7 @@
     h.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff';
     h.innerHTML = CVT[S.tpl](S); document.body.appendChild(h);
     try {
+      await banglaFonts(document);
       await document.fonts.ready;
       await Promise.all([].slice.call(h.querySelectorAll('img')).map(function (i) { return i.complete ? 1 : new Promise(function (r) { i.onload = i.onerror = r; }); }));
       var PH = 1123, pages = Math.max(1, Math.ceil((h.firstChild.offsetHeight - 2) / PH));

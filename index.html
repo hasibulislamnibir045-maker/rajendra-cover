@@ -3,6 +3,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rajendra Student Hub - Cover Page Generator</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Tinos:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Bengali:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/bangla.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -11,7 +12,7 @@
 :root{--gold:#3ddc84;--g:#0f7a3f;--bg:#04120a;--panel:rgba(5,26,15,.82);--line:rgba(61,220,132,.3);--text:#eaf7ef;--muted:#9fc4ad;--input:#082016}
 :root[data-theme=light]{--gold:#0f7a3f;--bg:#eaf4ee;--panel:rgba(255,255,255,.92);--line:rgba(15,122,63,.3);--text:#10261a;--muted:#4f6b5b;--input:#fff}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,sans-serif;color:var(--text);background:var(--bg);position:relative}
+body{font-family:SolaimanBN,Inter,sans-serif;color:var(--text);background:var(--bg);position:relative}
 body:before,body:after{content:"";position:fixed;top:0;bottom:0;z-index:-1;background-size:cover;background-position:center}
 body:before{left:0;right:0;background-image:linear-gradient(rgba(2,14,8,.72),rgba(2,14,8,.9)),url(bg.jpg)}
 body:after{display:none}
@@ -21,7 +22,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .brand{display:flex;gap:14px;align-items:center;min-width:0}
 .lg{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid #3ddc84;box-shadow:0 0 14px rgba(61,220,132,.5);overflow:hidden;flex:none}
 .lg img{width:100%;height:100%;object-fit:contain}
-h1{font:700 20px 'Playfair Display',serif;color:#fff}:root[data-theme=light] h1{color:#0f7a3f}
+h1{font:700 20px SolaimanBN,'Playfair Display',serif;color:#fff}:root[data-theme=light] h1{color:#0f7a3f}
 .brand p{font-size:12px;color:var(--muted)}
 .hb{display:flex;gap:10px;align-items:center}
 .ib{background:none;border:1px solid var(--line);color:inherit;border-radius:8px;padding:6px 11px;cursor:pointer;font-size:16px}
@@ -35,15 +36,15 @@ textarea{resize:vertical;min-height:70px}
 input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=color]{padding:2px;height:38px}
 .r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tb{border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;color:var(--text);font:600 10px Inter;padding:4px}
+.tb{border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;color:var(--text);font:600 10px SolaimanBN,Inter;padding:4px}
 .tb i{display:block;height:44px;border-radius:7px;margin-bottom:3px;border:1px solid rgba(128,128,128,.4)}
 .tb.on{border-color:#3ddc84}
-.btn{width:100%;padding:13px;border-radius:12px;border:0;font:700 15px Inter;cursor:pointer;margin-top:10px}
+.btn{width:100%;padding:13px;border-radius:12px;border:0;font:700 15px SolaimanBN,Inter;cursor:pointer;margin-top:10px}
 .pr{background:linear-gradient(135deg,#22d46d,#0fa352);color:#032010}
 .gh{background:none;border:1px solid var(--line);color:var(--text)}
 .btn:disabled{opacity:.6}
 #fit{position:relative;width:100%}
-.page{width:794px;height:1122px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--ff),'Noto Serif Bengali',serif;box-shadow:0 12px 50px rgba(0,0,0,.45)}
+.page{width:794px;height:1122px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:var(--paper);color:var(--ink);font-family:SolaimanBN,var(--ff),'Noto Serif Bengali',serif;box-shadow:0 12px 50px rgba(0,0,0,.45)}
 .page>svg{position:absolute;left:0;top:0}
 .ct{position:absolute;top:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center}
 .ct>.g,.ct>.bx,.ct>.ft{margin-top:16px}.ct>.nu{margin-top:0}.dg{flex:1;min-height:0;justify-content:center}
@@ -54,33 +55,35 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
 .g{display:flex;flex-direction:column;align-items:center;width:100%}
 .lw{width:150px;height:150px;display:grid;place-items:center}
 .lw img,.lw svg{width:100%;height:100%;object-fit:contain}
-.cn{font:800 41px/1.15 var(--ff),'Noto Serif Bengali',serif;color:var(--c1);margin-top:10px;letter-spacing:.01em}
+.cn{font:800 41px/1.15 SolaimanBN,var(--ff),'Noto Serif Bengali',serif;color:var(--c1);margin-top:10px;letter-spacing:.01em}
 .sub{font-size:16px;margin-top:6px}
 .rb{margin-top:2px;padding:9px 46px;background:linear-gradient(180deg,var(--c1),var(--c1));color:var(--ht);font-weight:800;font-size:29px;letter-spacing:.04em;border-radius:12px;border:2px solid var(--c2);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--c1)}
 .sm{font-size:16px;margin-top:6px}
-.dt{padding:6px 40px;border:2px solid var(--c1);font:700 26px var(--ff),'Noto Serif Bengali',serif;letter-spacing:.12em;text-transform:uppercase;color:var(--c1)}
+.dt{padding:6px 40px;border:2px solid var(--c1);font:700 26px SolaimanBN,var(--ff),'Noto Serif Bengali',serif;letter-spacing:.12em;text-transform:uppercase;color:var(--c1)}
 .tp{width:100%;flex:1;min-height:110px;max-height:190px;margin-top:12px;padding:10px 22px;display:flex;align-items:center;justify-content:center;border-top:1.5px solid var(--c2);border-bottom:1.5px solid var(--c2);font-weight:700;line-height:1.35;overflow:hidden}
 .bx{display:flex;gap:18px;width:100%}
 .b{flex:1;border:1.5px solid var(--c1);text-align:left}
 .b h4{background:var(--c1);color:var(--ht);padding:6px 14px;font-size:15px;letter-spacing:.05em}
+/* বাংলা লেখায় অক্ষরের ফাঁক দিলে মাত্রা ভেঙে যায় */
+.page:not([data-lang=en]) :is(.nu,.cn,.rb,.dt,.b h4){letter-spacing:0}
 .b div{padding:9px 14px;font-size:15.5px;line-height:1.55}
 .ft{font-weight:700;font-size:16px;padding:5px 26px;border-top:2px solid var(--c2);border-bottom:2px solid var(--c2)}
 #adm{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99;align-items:center;justify-content:center;padding:18px}
 
 /* ---- Feature hub ---- */
 .hub{max-width:1300px;margin:0 auto 26px;padding:0 18px}
-.hub h2{font:700 22px 'Playfair Display',serif;margin-bottom:4px}
+.hub h2{font:700 22px SolaimanBN,'Playfair Display',serif;margin-bottom:4px}
 .hub>p{color:var(--muted);font-size:13px;margin-bottom:14px}
 .hg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .hc{text-align:left;cursor:pointer;color:var(--text);font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 11px 9px;transition:.2s}
 .hc:hover{transform:translateY(-3px);border-color:#3ddc84;box-shadow:0 6px 22px rgba(31,209,106,.25)}
 .hc b{display:block;font-size:13px;margin:4px 0 2px}.hc span{font-size:11px;color:var(--muted)}.hc .ic{font-size:22px}
-.hc em{display:inline-block;margin-top:6px;font:600 10px Inter;padding:2px 8px;border-radius:99px;background:rgba(61,220,132,.15);color:var(--gold);font-style:normal}
+.hc em{display:inline-block;margin-top:6px;font:600 10px SolaimanBN,Inter;padding:2px 8px;border-radius:99px;background:rgba(61,220,132,.15);color:var(--gold);font-style:normal}
 .hc em.soon{background:rgba(240,168,48,.18);color:#f0a830}
 #vw{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:98;overflow:auto;padding:16px}
 #vw .in{max-width:980px;margin:0 auto;position:relative}
 #vw .x{position:absolute;right:12px;top:10px;z-index:2}
-#vw h2{font:700 20px 'Playfair Display',serif;padding-right:50px;margin-bottom:4px}
+#vw h2{font:700 20px SolaimanBN,'Playfair Display',serif;padding-right:50px;margin-bottom:4px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .sh{background:#fff;color:#111;border-radius:6px;overflow:auto;max-height:70vh;box-shadow:0 4px 20px rgba(0,0,0,.35)}
 .mini{display:grid;grid-template-columns:1fr 1fr 40px;gap:6px;margin-top:5px}
@@ -91,14 +94,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
 /* ---- Developer card ---- */
 .dev{max-width:1300px;margin:0 auto 34px;padding:26px 18px 22px;text-align:center;background:var(--panel);border:1px solid rgba(61,220,132,.45);border-radius:18px;position:relative;overflow:hidden}
 .dev:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#3ddc84,#f3d98a,#3ddc84,transparent)}
-.dev h4{font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:12px}
+.dev h4{font:600 12px SolaimanBN,Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:12px}
 .dev h4:before,.dev h4:after{content:"";width:46px;height:1px;background:var(--line)}
-.dev .dn{font:700 28px/1.2 'Playfair Display',serif;margin:12px 0 10px;background:linear-gradient(90deg,#eaf7ef,#f3d98a 50%,#3ddc84);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dev .dn{font:700 28px/1.2 SolaimanBN,'Playfair Display',serif;margin:12px 0 10px;background:linear-gradient(90deg,#eaf7ef,#f3d98a 50%,#3ddc84);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-theme=light] .dev .dn{background:linear-gradient(90deg,#0f7a3f,#0a5a2e);-webkit-background-clip:text;background-clip:text}
-.dev .dd{display:inline-block;padding:6px 18px;border-radius:999px;border:1px solid #3ddc84;background:rgba(61,220,132,.12);font:600 14px Inter;color:var(--text)}
-.dev .dc{margin-top:8px;font:italic 400 15px 'Tinos',serif;color:var(--muted)}
+.dev .dd{display:inline-block;padding:6px 18px;border-radius:999px;border:1px solid #3ddc84;background:rgba(61,220,132,.12);font:600 14px SolaimanBN,Inter;color:var(--text)}
+.dev .dc{margin-top:8px;font:italic 400 15px SolaimanBN,'Tinos',serif;color:var(--muted)}
 .dl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
-.dl a{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font:600 13px Inter;background:rgba(128,128,128,.1)}
+.dl a{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font:600 13px SolaimanBN,Inter;background:rgba(128,128,128,.1)}
 .dl a:hover{background:#0fa352;border-color:#3ddc84;color:#fff}
 .cp{font-size:11px;color:var(--muted);margin-top:14px}
 
@@ -217,7 +220,7 @@ function fillYears(){const ys=YEARS[$('prog').value],old=$('year').selectedIndex
 const FIELDS=()=>[...document.querySelectorAll('main input:not([type=file]),main select')].filter(e=>e.id);
 function render(){
  const t=TPL[tpl],c1=$('color').value,v=i=>$(i).value.trim(),l=$('lang').value,dk=$('dept').value,db=DEPT[dk];
- const pg=$('pg');pg.style.cssText=`--c1:${c1};--c2:${t.c2};--paper:${t.p};--ink:${t.ink};--ht:${t.ht};--ff:'${$('font').value}'`;
+ const pg=$('pg');pg.dataset.lang=l;pg.style.cssText=`--c1:${c1};--c2:${t.c2};--paper:${t.p};--ink:${t.ink};--ht:${t.ht};--ff:'${$('font').value}'`;
  const oth=$('clg').value==='o';$('oc').style.display=oth?'block':'none';$('rd').style.display=oth?'none':'block';
  const cname=esc(v('ocn')||'Your College Name');
  /* Department line: English = "Department of English", Bangla = "ইংরেজি বিভাগ" (no colon) */
@@ -256,6 +259,8 @@ document.querySelectorAll('main input,main select').forEach(e=>{e.addEventListen
 $('upOC').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ocLogo=r.result;render()};r.readAsDataURL(f)};
 $('th').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light'};
 $('rs').onclick=()=>{try{localStorage.removeItem('rsh4')}catch(e){}location.reload()};
+/* বাংলা ফন্ট লোড না হওয়া পর্যন্ত অপেক্ষা (ডাউনলোড করা PDF/ছবির জন্য) */
+function banglaFonts(d){return Promise.all([400,700].map(w=>d.fonts.load(w+' 16px SolaimanBN','অ').catch(()=>0)))}
 async function renderCanvas(){
  await document.fonts.ready;fitText();
  const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
@@ -265,9 +270,10 @@ async function renderCanvas(){
  document.body.appendChild(fr);
  try{
   const d=fr.contentDocument;d.open();
-  d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><link href="'+fh+'" rel="stylesheet"><style>'+css+'\nhtml,body{margin:0!important;padding:0!important;background:#fff!important;width:794px;height:1122px;overflow:hidden}body:before,body:after{display:none!important}.page{position:relative!important;left:0!important;top:0!important;transform:none!important;box-shadow:none!important}</style></head><body>'+$('pg').outerHTML+'</body></html>');
+  d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><link href="'+fh+'" rel="stylesheet"><link href="fonts/bangla.css" rel="stylesheet"><style>'+css+'\nhtml,body{margin:0!important;padding:0!important;background:#fff!important;width:794px;height:1122px;overflow:hidden}body:before,body:after{display:none!important}.page{position:relative!important;left:0!important;top:0!important;transform:none!important;box-shadow:none!important}</style></head><body>'+$('pg').outerHTML+'</body></html>');
   d.close();
   await new Promise(r=>{if(d.readyState==='complete')r();else fr.onload=()=>r();setTimeout(r,1500)});
+  await Promise.all([banglaFonts(d),banglaFonts(document)]);
   await d.fonts.ready;
   await Promise.all([...d.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
   await new Promise(r=>setTimeout(r,250));
@@ -338,7 +344,7 @@ function closeV(){$('vw').style.display='none';document.body.style.overflow=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeV()});
 async function pdfOf(html,name){
  const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:794px;min-height:1122px;background:#fff;color:#111';h.innerHTML=html;document.body.appendChild(h);
- try{await document.fonts.ready;const cv=await html2canvas(h,{scale:2,backgroundColor:'#fff'});const {jsPDF}=window.jspdf;const p=new jsPDF({unit:'mm',format:'a4'});
+ try{await banglaFonts(document);await document.fonts.ready;const cv=await html2canvas(h,{scale:2,backgroundColor:'#fff'});const {jsPDF}=window.jspdf;const p=new jsPDF({unit:'mm',format:'a4'});
   p.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,210,Math.min(297,cv.height/cv.width*210));p.save(name+'.pdf')}
  catch(e){alert('Download hocche na, abar try koro.');console.error(e)}
  h.remove()}
@@ -347,9 +353,9 @@ const sv=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}},ld=(k
 
 /* ---- CV ---- */
 function cvHTML(){const g=i=>$(i).value.trim(),c=$('cvc').value,li=s=>s.split('\n').filter(x=>x.trim()).map(x=>'<li>'+esc(x)+'</li>').join('');
- const sec=(t,b)=>b?`<div style="color:${c};border-bottom:2px solid ${c};font:700 14px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:20px 0 8px;padding-bottom:4px">${t}</div>${b}`:'';
+ const sec=(t,b)=>b?`<div style="color:${c};border-bottom:2px solid ${c};font:700 14px SolaimanBN,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:20px 0 8px;padding-bottom:4px">${t}</div>${b}`:'';
  const ct=[g('cvph'),g('cve'),g('cva')].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ');
- return `<div style="padding:50px 56px;font:15px/1.6 Tinos,'Noto Serif Bengali',serif;color:#111"><div style="border-left:8px solid ${c};padding-left:16px"><div style="font:700 36px 'Playfair Display',serif;color:${c}">${esc(g('cvn')||'Your Name')}</div><div style="font-size:18px">${esc(g('cvt'))}</div></div><div style="margin-top:12px;font-size:14px">${ct}</div>`
+ return `<div style="padding:50px 56px;font:15px/1.6 SolaimanBN,Tinos,'Noto Serif Bengali',serif;color:#111"><div style="border-left:8px solid ${c};padding-left:16px"><div style="font:700 36px SolaimanBN,'Playfair Display',serif;color:${c}">${esc(g('cvn')||'Your Name')}</div><div style="font-size:18px">${esc(g('cvt'))}</div></div><div style="margin-top:12px;font-size:14px">${ct}</div>`
  +sec('Objective',g('cvs')?`<p>${esc(g('cvs'))}</p>`:'')+sec('Education',g('cved')?`<ul style="margin-left:18px">${li(g('cved'))}</ul>`:'')+sec('Experience / Projects',g('cvex')?`<ul style="margin-left:18px">${li(g('cvex'))}</ul>`:'')+sec('Skills',g('cvsk')?`<p>${esc(g('cvsk'))}</p>`:'')+sec('Languages',g('cvlg')?`<p>${esc(g('cvlg'))}</p>`:'')+'</div>'}
 function cvR(){$('cvv').innerHTML=cvHTML();const w=$('cvw').clientWidth;$('cvv').style.cssText='width:794px;zoom:'+Math.min(1,w/794);sv('rsh_cv',[...document.querySelectorAll('#vwb [id^=cv]')].filter(e=>e.id!=='cvv'&&e.id!=='cvw').map(e=>[e.id,e.value]))}
 /* ---- Application ---- */
@@ -361,7 +367,7 @@ function apHTML(){const g=i=>$(i).value.trim(),k=$('apt').value,l=$('apl').value
  let body=body0;if(!f)body=body.replace(/\s*\(\{f\}\)|\s*\{f\}/g,'');
  body=body.replace('{y}',esc(g('apy')||'…')).replace('{d}',esc(g('apd')||'…')).replace('{r}',esc(g('apr')||'…')).replace('{x}',esc(g('apx')||'…')).replace('{f}',esc(f));
  const en=l==='en',nm=esc(g('apn')||'Your Name');
- return `<div style="padding:60px 64px;font:16px/1.8 Tinos,'Noto Serif Bengali',serif;color:#111;min-height:700px"><p>${esc(g('apdt'))}</p><p style="margin-top:14px">${en?'To<br>The Principal<br>Govt. Rajendra College, Faridpur':'বরাবর<br>অধ্যক্ষ<br>সরকারি রাজেন্দ্র কলেজ, ফরিদপুর'}</p><p style="margin-top:14px"><b>${en?'Subject':'বিষয়'}: ${sub}</b></p><p style="margin-top:14px">${en?'Sir,':'জনাব,'}</p><p style="text-align:justify">${body}</p><p style="margin-top:24px">${en?'Yours obediently,':'বিনীত নিবেদক,'}<br><b>${nm}</b><br>${en?'Roll':'রোল'}: ${esc(g('apr'))}<br>${esc(g('apy'))}, ${esc(g('apd'))}</p></div>`}
+ return `<div style="padding:60px 64px;font:16px/1.8 SolaimanBN,Tinos,'Noto Serif Bengali',serif;color:#111;min-height:700px"><p>${esc(g('apdt'))}</p><p style="margin-top:14px">${en?'To<br>The Principal<br>Govt. Rajendra College, Faridpur':'বরাবর<br>অধ্যক্ষ<br>সরকারি রাজেন্দ্র কলেজ, ফরিদপুর'}</p><p style="margin-top:14px"><b>${en?'Subject':'বিষয়'}: ${sub}</b></p><p style="margin-top:14px">${en?'Sir,':'জনাব,'}</p><p style="text-align:justify">${body}</p><p style="margin-top:24px">${en?'Yours obediently,':'বিনীত নিবেদক,'}<br><b>${nm}</b><br>${en?'Roll':'রোল'}: ${esc(g('apr'))}<br>${esc(g('apy'))}, ${esc(g('apd'))}</p></div>`}
 function apR(){$('apv').innerHTML=apHTML()}
 /* ---- Calculators ---- */
 function gpaRow(){const d=document.createElement('div');d.className='mini';d.innerHTML='<input type="number" step="0.01" placeholder="Grade point" oninput="gpaC()"><input type="number" step="0.5" placeholder="Credit" oninput="gpaC()"><button class="ib" onclick="this.parentNode.remove();gpaC()">✕</button>';$('gpar').appendChild(d)}

@@ -6,11 +6,10 @@
   <title>Tuition Hub — রাজেন্দ্র কলেজ, ফরিদপুর</title>
   <meta name="description" content="Tuition Hub — যাচাইকৃত টিউটর খুঁজুন, টিউশন পোস্ট করুন। শিক্ষার্থী, অভিভাবক ও শিক্ষকদের নির্ভরযোগ্য প্ল্যাটফর্ম।" />
   <meta name="theme-color" content="#1877f2" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/SolaimanLipi-Bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/SolaimanLipi-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" href="logo.png" />
-  <link rel="stylesheet" href="tuition.css?v=6" />
+  <link rel="stylesheet" href="tuition.css?v=7" />
 </head>
 <body>
 
@@ -195,7 +194,7 @@
               <label>পুরো নাম *<input id="tuName" maxlength="80" autocomplete="name" /><small class="err">নাম লিখুন</small></label>
               <label>মোবাইল * <span class="hint">(প্রাইভেট)</span><input id="tuPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" /><small class="err">১১ সংখ্যার মোবাইল নম্বর দিন</small></label>
               <label>শিক্ষা প্রতিষ্ঠান *<input id="tuInstitution" list="institutionList" placeholder="সরকারি রাজেন্দ্র কলেজ" /><small class="err">প্রতিষ্ঠানের নাম লিখুন</small></label>
-              <label class="x">বিভাগ ও বর্ষ<input id="tuDepartment" placeholder="যেমন: গণিত, ৩য় বর্ষ" /></label>
+              <label class="x">বিভাগ ও বর্ষ<input id="tuDepartment" placeholder="যেমন: ইংরেজি, প্রথম বর্ষ" /></label>
               <label>অভিজ্ঞতা (বছর)<input id="tuExperience" type="number" min="0" max="60" step="0.5" inputmode="decimal" placeholder="2" /></label>
               <label class="x">পড়ানোর ধরন<select id="tuMode"><option value="">বেছে নিন</option><option>বাসায় গিয়ে</option><option>অনলাইনে</option><option>বাসায় ও অনলাইনে</option><option>কোচিংয়ে</option></select></label>
             </div>
@@ -257,9 +256,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="hubdb.js?v=7"></script>
-  <script src="tuition-core.js?v=6"></script>
-  <script src="tuition-data.js?v=6"></script>
-  <script src="tuition-dash.js?v=6"></script>
-  <script src="tuition-app.js?v=6"></script>
+  <script src="tuition-core.js?v=7"></script>
+  <script src="tuition-data.js?v=7"></script>
+  <script src="tuition-dash.js?v=7"></script>
+  <script src="tuition-app.js?v=7"></script>
 </body>
 </html>

@@ -18,6 +18,57 @@ window.TuitionData = (function () {
   }
   function clean(s) { return String(s || '').replace(/[,()%*\\"']/g, ' ').trim(); }
 
+  /* ---------- বাংলা ↔ ইংরেজি খোঁজ: "বাংলা" খুঁজলে "Bangla" লেখা তথ্যও আসবে ---------- */
+  var SUBJECTS = [
+    ['বাংলা', 'bangla', 'bengali'],
+    ['ইংরেজি', 'ইংরেজী', 'ইংলিশ', 'english'],
+    ['গণিত', 'ম্যাথ', 'math'],
+    ['পদার্থবিজ্ঞান', 'পদার্থ বিজ্ঞান', 'পদার্থবিদ্যা', 'ফিজিক্স', 'physics'],
+    ['রসায়ন', 'কেমিস্ট্রি', 'chemistry'],
+    ['জীববিজ্ঞান', 'জীব বিজ্ঞান', 'বায়োলজি', 'biology'],
+    ['ict', 'আইসিটি', 'তথ্য ও যোগাযোগ', 'information and communication'],
+    ['হিসাববিজ্ঞান', 'হিসাব বিজ্ঞান', 'একাউন্টিং', 'অ্যাকাউন্টিং', 'accounting'],
+    ['অর্থনীতি', 'economics'],
+    ['পৌরনীতি', 'civics'],
+    ['ভূগোল', 'geography'],
+    ['ইতিহাস', 'history']
+  ];
+  var PLACES = [['ফরিদপুর', 'faridpur'], ['রাজেন্দ্র', 'rajendra']];
+  function norm(s) { return String(s || '').normalize('NFC').toLowerCase().trim(); }
+  /* লেখা শব্দটি কোনো দলে পড়লে সব নাম; আংশিক লিখলেও (৩+ অক্ষর) */
+  function synonyms(term) {
+    var t = norm(term), found = null, subject = false;
+    [SUBJECTS, PLACES].forEach(function (set) {
+      set.forEach(function (g) {
+        if (found) return;
+        var exact = g.some(function (w) { return norm(w) === t; });
+        if (exact || (t.length >= 3 && g.some(function (w) { return norm(w).indexOf(t) === 0; }))) {
+          found = g.map(norm); subject = exact && set === SUBJECTS;
+          if (found.indexOf(t) < 0) found.push(t);
+        }
+      });
+    });
+    return { words: found || [t], subject: subject };
+  }
+  function contains(hay, w) {
+    if (w === 'ict') return /(^|[^a-z])ict($|[^a-z])/.test(hay);
+    if (w === 'bangla') return /bangla(?!\s*desh)/.test(hay);
+    if (w === norm('বাংলা')) return new RegExp(w + '(?!\\s*' + norm('দেশ') + ')').test(hay);
+    return hay.indexOf(w) > -1;
+  }
+  /* ডাটাবেসে য় / ড় / ঢ় দুইভাবে লেখা থাকতে পারে */
+  function spellings(w) {
+    var c = w.replace(/\u09af\u09bc/g, '\u09df').replace(/\u09a1\u09bc/g, '\u09dc').replace(/\u09a2\u09bc/g, '\u09dd');
+    return c === w ? [w] : [w, c];
+  }
+  function orMatch(q, cols, term) {
+    var parts = [];
+    synonyms(term).words.forEach(function (w) {
+      spellings(w).forEach(function (s) { cols.forEach(function (c) { parts.push(c + '.ilike.%' + s + '%'); }); });
+    });
+    return q.or(parts.join(','));
+  }
+
   var readyP = null;
   function ready() {
     if (!readyP) {
@@ -52,11 +103,11 @@ window.TuitionData = (function () {
     var r = await selectPosts(function (cols) {
       var q = sb().from('tuition_posts').select(cols, { count: 'exact' }).eq('status', 'approved');
       var term = clean(f.q);
-      if (term) q = q.or(['title', 'subjects', 'area', 'class_level'].map(function (c) { return c + '.ilike.%' + term + '%'; }).join(','));
+      if (term) q = orMatch(q, ['title', 'subjects', 'area', 'class_level'], term);
       if (f.category) q = q.eq('category', f.category);
       if (clean(f.classLevel)) q = q.ilike('class_level', '%' + clean(f.classLevel) + '%');
-      if (clean(f.subject)) q = q.ilike('subjects', '%' + clean(f.subject) + '%');
-      if (clean(f.area)) q = q.ilike('area', '%' + clean(f.area) + '%');
+      if (clean(f.subject)) q = orMatch(q, ['subjects'], clean(f.subject));
+      if (clean(f.area)) q = orMatch(q, ['area'], clean(f.area));
       if (+f.minSalary > 0) q = q.gte('salary', +f.minSalary);
       if (f.verifiedOnly) q = q.eq('verified_only', true);
       if (f.sort === 'salary-high') q = q.order('salary', { ascending: false });
@@ -125,20 +176,42 @@ window.TuitionData = (function () {
     return path ? sb().storage.from('tutor-photos').getPublicUrl(path).data.publicUrl : '';
   }
   function withPhoto(t) { if (t) t.photoUrl = photoUrl(t.photo_path); return t; }
+  async function tutorPage(id, offset, limit) {
+    if (await ready()) {
+      return unwrap(await sb().rpc('tn_tutors', { p_search: null, p_limit: limit, p_offset: offset, p_id: id || null })) || [];
+    }
+    var q = sb().from('tutor_profiles').select(TUTOR_OLD).eq('verification_status', 'verified').eq('suspended', false);
+    if (id) q = q.eq('id', id);
+    return unwrap(await q.order('featured', { ascending: false }).order('created_at', { ascending: false }).range(offset, offset + limit - 1)) || [];
+  }
+  /* খোঁজার জন্য সব ভেরিফায়েড টিউটর (৩০ সেকেন্ড মনে রাখা) */
+  var all = null;
+  function allTutors() {
+    if (!all || Date.now() - all.at > 30000) {
+      var load = (async function () {
+        var rows = [], page;
+        do { page = await tutorPage(null, rows.length, 60); rows = rows.concat(page); } while (page.length === 60 && rows.length < 600);
+        return rows;
+      })();
+      all = { at: Date.now(), rows: load };
+      load.catch(function () { all = null; });
+    }
+    return all.rows;
+  }
+  /* বিষয়ের নাম হলে শুধু "যেসব বিষয় পড়ান"-এ, অন্যথায় সব তথ্যে */
+  function matchTutor(t, s) {
+    var fields = s.subject ? [t.subjects] : [t.full_name, t.subjects, t.institution, t.department, t.areas, t.class_levels];
+    var hay = norm(fields.filter(Boolean).join(' | '));
+    return s.words.some(function (w) { return contains(hay, w); });
+  }
   async function tutors(o) {
     o = o || {};
-    var rows;
-    if (await ready()) {
-      rows = unwrap(await sb().rpc('tn_tutors', { p_search: o.search || null, p_limit: o.limit || 24, p_offset: o.offset || 0, p_id: o.id || null }));
-    } else {
-      var q = sb().from('tutor_profiles').select(TUTOR_OLD).eq('verification_status', 'verified').eq('suspended', false);
-      if (o.id) q = q.eq('id', o.id);
-      var term = clean(o.search);
-      if (term) q = q.or(['full_name', 'subjects', 'institution', 'areas'].map(function (c) { return c + '.ilike.%' + term + '%'; }).join(','));
-      var from = o.offset || 0;
-      rows = unwrap(await q.order('featured', { ascending: false }).order('created_at', { ascending: false }).range(from, from + (o.limit || 24) - 1));
-    }
-    return (rows || []).map(withPhoto);
+    var rows, from = o.offset || 0, limit = o.limit || 24, term = clean(o.search);
+    if (term && !o.id) {
+      var s = synonyms(term);
+      rows = (await allTutors()).filter(function (t) { return matchTutor(t, s); }).slice(from, from + limit);
+    } else rows = await tutorPage(o.id, from, limit);
+    return rows.map(withPhoto);
   }
   async function myTutor(uid) {
     return withPhoto(unwrap(await sb().from('tutor_profiles').select('*').eq('user_id', uid).maybeSingle()));
@@ -149,6 +222,7 @@ window.TuitionData = (function () {
     return path;
   }
   async function saveTutor(uid, v, photo, doc) {
+    all = null;
     var isReady = await ready();
     var old = await myTutor(uid);
     var row = {
@@ -271,6 +345,7 @@ window.TuitionData = (function () {
     return { tutors: (unwrap(r[0]) || []).map(withPhoto), posts: r[1].data || [], reports: unwrap(r[2]) || [], stats: r[3] };
   }
   async function updateTutor(id, patch) {
+    all = null;
     return mustChange(await sb().from('tutor_profiles').update(patch).eq('id', id).select('id'));
   }
   async function updateReport(id, s) {

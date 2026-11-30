@@ -7,7 +7,7 @@
 .hub-chip{font-size:12px;font-weight:700;padding:3px 11px;border-radius:99px;background:var(--hub-gl);color:var(--hub-g2)}
 .hub-chip.red{background:#fee2e2;color:#991b1b}
 .hub-date{margin-left:auto;font-size:12px;color:var(--hub-muted)}
-.hub-card h4{margin:0 0 6px;font:700 16.5px 'Noto Serif Bengali',Inter,sans-serif;line-height:1.4;color:var(--hub-text)}
+.hub-card h4{margin:0 0 6px;font:700 16.5px SolaimanBN,'Noto Serif Bengali',Inter,sans-serif;line-height:1.4;color:var(--hub-text)}
 .hub-card p{margin:0;font-size:14px;line-height:1.55;color:var(--hub-text)}
 .hub-link{display:inline-block;margin-top:8px;color:var(--hub-g2);font-weight:700;font-size:14px;text-decoration:none}
 .hub-link:hover{text-decoration:underline}
@@ -30,7 +30,7 @@
 .hub-modal .hub-card:hover{transform:none;box-shadow:0 1px 6px rgba(80,50,10,.08)}
 @keyframes hubPop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 .hub-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.hub-card-head b{font:700 18px 'Noto Serif Bengali',Inter,sans-serif;color:var(--hub-text)}
+.hub-card-head b{font:700 18px SolaimanBN,'Noto Serif Bengali',Inter,sans-serif;color:var(--hub-text)}
 .hub-x{border:0;background:none;font-size:16px;color:var(--hub-muted);cursor:pointer;padding:4px 8px;border-radius:8px}
 .hub-x:hover{background:var(--hub-gl);color:var(--hub-g2)}
 .hub-sub{margin:2px 0 10px;font-size:13px;color:var(--hub-muted)}
