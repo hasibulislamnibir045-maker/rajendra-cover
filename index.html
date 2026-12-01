@@ -171,31 +171,76 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
 </div>
 <div id="scr-cover" hidden>
 <div class="h-bar"><button type="button" onclick="leaveCover()"><i data-ic="back"></i>হোম</button><h2>কভার পেজ মেকার</h2></div>
-<main>
-<section class="panel">
-<h3>College</h3><select id="clg"><option value="r">Govt. Rajendra College, Faridpur</option><option value="o">Other college</option></select>
-<div id="oc" style="display:none"><label>College name</label><input id="ocn" placeholder="Your college name"><label>Department name</label><input id="ocd" placeholder="Your department"><label>College logo</label><input type="file" id="upOC" accept="image/*"></div>
-<h3>Template</h3><div class="tg" id="tg"></div>
-<div class="r"><div><label>Main colour</label><input type="color" id="color"></div>
-<div><label>Language</label><select id="lang"><option value="en">English</option><option value="bn">বাংলা</option><option value="both">Bangla + English</option></select></div></div>
-<div class="r"><div><label>Font style</label><select id="font"><option>Tinos</option><option>Playfair Display</option><option>Inter</option></select></div>
-<div><label>Document</label><select id="doc"><option>Assignment</option><option>Lab Report</option><option>Presentation</option><option>Project</option><option>Term Paper</option></select></div></div>
-<div id="rd"><h3>Department</h3><select id="dept"></select></div>
-<div class="r"><div><label>Program</label><select id="prog"><option>Honours</option><option>Degree (Pass)</option><option>Masters</option></select></div>
-<div><label>Year</label><select id="year"></select></div></div>
-<h3>Assignment</h3><label>Topic</label><input id="topic" placeholder="Assignment topic">
-<div class="r"><div><label>Course code</label><input id="ccode"></div><div><label>Course title (optional)</label><input id="ctitle"></div></div>
-<h3>Submitted to</h3><input id="toName" placeholder="Teacher name (optional)"><input id="toDesig" placeholder="Designation" style="margin-top:6px" value="Head of the Department">
-<h3>Submitted by</h3><input id="name" placeholder="Your name">
-<div class="r"><div><label>Class roll</label><input id="roll"></div><div><label>Session</label><input id="sess" value="2025-2026"></div></div>
-<div class="r"><div><label>Reg. no (optional)</label><input id="reg"></div><div><label>Mobile number (optional)</label><input id="ph" type="tel"></div></div>
-<label>Submission date</label><input type="date" id="date">
-<button class="btn pr" id="dl">&#11015; Download PDF</button><button class="btn pr" id="dli">&#128247; Download Image</button><button class="btn gh" id="rs">&#8635; Reset</button>
-</section>
-<section><div id="fit"><div class="page" id="pg"></div></div></section>
-</main>
-</div>
+<div class="cv-wrap">
 
+ <div class="cv-dl">
+  <button class="btn pr" id="dl">&#11015; PDF</button>
+  <button class="btn pr" id="dli">&#128247; JPG</button>
+  <button class="btn gh" id="rs">&#8635; Reset</button>
+ </div>
+
+ <div class="cv-prev"><div id="fit"><div class="page" id="pg"></div></div></div>
+
+ <div class="cv-tpl"><div class="tg" id="tg"></div></div>
+
+ <main class="cv-form">
+
+  <div class="cc">
+   <h3>🏫 College o Bibhag</h3>
+   <label>College</label>
+   <select id="clg"><option value="r">Govt. Rajendra College, Faridpur</option><option value="o">Other college</option></select>
+   <div id="oc" style="display:none"><label>College name</label><input id="ocn" placeholder="Your college name"><label>Department name</label><input id="ocd" placeholder="Your department"><label>College logo</label><input type="file" id="upOC" accept="image/*"></div>
+   <div id="rd"><label>Department</label><select id="dept"></select></div>
+   <div class="r">
+    <div><label>Program</label><select id="prog"><option>Honours</option><option>Degree (Pass)</option><option>Masters</option></select></div>
+    <div><label>Year</label><select id="year"></select></div>
+   </div>
+  </div>
+
+  <div class="cc">
+   <h3>🎨 Design</h3>
+   <div class="r">
+    <div><label>Main colour</label><input type="color" id="color"></div>
+    <div><label>Language</label><select id="lang"><option value="en">English</option><option value="bn">বাংলা</option><option value="both">Bangla + English</option></select></div>
+   </div>
+   <div class="r">
+    <div><label>Font style</label><select id="font"><option>Tinos</option><option>Playfair Display</option><option>Inter</option></select></div>
+    <div><label>Document</label><select id="doc"><option>Assignment</option><option>Lab Report</option><option>Presentation</option><option>Project</option><option>Term Paper</option></select></div>
+   </div>
+  </div>
+
+  <div class="cc">
+   <h3>📝 Assignment</h3>
+   <label>Topic</label><input id="topic" placeholder="Assignment topic">
+   <div class="r">
+    <div><label>Course code</label><input id="ccode"></div>
+    <div><label>Course title (optional)</label><input id="ctitle"></div>
+   </div>
+  </div>
+
+  <div class="cc">
+   <h3>👨‍🏫 Prapok (Submitted to)</h3>
+   <label>Teacher name (optional)</label><input id="toName" placeholder="Teacher name">
+   <label>Designation</label><input id="toDesig" placeholder="Designation" value="Head of the Department">
+  </div>
+
+  <div class="cc">
+   <h3>🎓 Prostutokarok (Submitted by)</h3>
+   <label>Your name</label><input id="name" placeholder="Your name">
+   <div class="r">
+    <div><label>Class roll</label><input id="roll"></div>
+    <div><label>Session</label><input id="sess" value="2025-2026"></div>
+   </div>
+   <div class="r">
+    <div><label>Reg. no (optional)</label><input id="reg"></div>
+    <div><label>Mobile (optional)</label><input id="ph" type="tel"></div>
+   </div>
+   <label>Submission date</label><input type="date" id="date">
+  </div>
+
+ </main>
+</div>
+</div>
 <div id="vw"><div class="in"><div class="panel" id="vwb"></div></div></div>
 
 <div id="adm"><div class="panel" style="max-width:360px;width:100%;text-align:center"><h3 style="justify-content:center">Download shuru korar age</h3><div id="adbox" style="min-height:110px;margin:12px 0;font-size:13px;color:var(--muted)"></div><button class="btn pr" id="adbtn" disabled>Wait</button></div></div>
