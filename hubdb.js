@@ -202,6 +202,41 @@ window.HUBDB = (function () {
     return client().from('mess').delete().eq('id', id).then(function (r) { if (r.error) throw r.error; });
   }
 
+  /* ---------- Campaigns / ads (supabase/migrations/0005) ---------- */
+  function getCampaigns() {
+    return client().from('hub_campaigns').select('*').order('sort', { ascending: true })
+      .order('created_at', { ascending: false }).limit(100).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+  }
+  function addCampaign(row) {
+    return client().from('hub_campaigns').insert(row).then(function (r) { if (r.error) throw r.error; });
+  }
+  /* RLS atkale error ashe na, kono row-o bodlay na; tai .select() diye mile dekhi */
+  function changed(r) {
+    if (r.error) throw r.error;
+    if (!r.data || !r.data.length) throw new Error('অনুমতি নেই বা আইটেমটি পাওয়া যায়নি');
+    return r.data[0];
+  }
+  function setCampaign(id, patch) {
+    return client().from('hub_campaigns').update(patch).eq('id', id).select().then(changed);
+  }
+  function delCampaign(id) {
+    return client().from('hub_campaigns').delete().eq('id', id).select().then(changed).then(function (row) {
+      var m = String(row.image_url || '').split('/storage/v1/object/public/campaigns/')[1];
+      if (m) return client().storage.from('campaigns').remove([decodeURIComponent(m)]).then(function () {}, function () {});
+    });
+  }
+  function uploadCampaignImage(blob) {
+    var path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+    var box = client().storage.from('campaigns');
+    return box.upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' }).then(function (r) {
+      if (r.error) throw r.error;
+      return box.getPublicUrl(path).data.publicUrl;
+    });
+  }
+
   /* ---------- Auth ---------- */
   function user() { return me; }
   function profile() {
@@ -238,6 +273,8 @@ window.HUBDB = (function () {
     getTutors: getTutors, addTutor: addTutor, myTutors: myTutors, delTutor: delTutor,
     getPosts: getPosts, addPost: addPost, myPosts: myPosts, delPost: delPost,
     getMess: getMess, addMess: addMess, myMess: myMess, delMess: delMess,
+    getCampaigns: getCampaigns, addCampaign: addCampaign, setCampaign: setCampaign, delCampaign: delCampaign,
+    uploadCampaignImage: uploadCampaignImage,
     client: client, user: user, profile: profile, isAdmin: isAdmin,
     signIn: signIn, signUp: signUp, session: session, signOut: signOut, today: today
   };

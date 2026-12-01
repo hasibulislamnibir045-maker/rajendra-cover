@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rajendra Student Hub - Cover Page Generator</title>
+<title>Rajendra Student Hub - রাজেন্দ্র স্টুডেন্ট হাব</title>
+<meta name="theme-color" content="#0d6b3c">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('rsh_theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Tinos:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Bengali:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fonts/bangla.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -130,10 +132,45 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
  .dev{margin:0 6px 24px;padding:20px 10px 16px}
  .dev .dn{font-size:22px}.dev .dd{font-size:12px;padding:5px 14px}.dev .dc{font-size:13px}
 }
-</style><link rel="stylesheet" href="extra.css"></head><body>
-<header><div class="brand"><div class="lg"><img src="logo.png" alt="" onerror="this.style.display='none'"></div>
-<div><h1>Rajendra Student Hub</h1><p>Create your cover page easily &middot; Govt. Rajendra College, Faridpur</p></div></div>
-<div class="hb"><a class="ib" href="#hub" style="text-decoration:none;font-size:13px">Features</a><a class="ib" href="#dev" style="text-decoration:none;font-size:13px">Developer</a><button class="ib" id="stb" onclick="openV('stu')" style="font-size:13px">👤 Student</button><button class="ib" id="th" title="Dark / Light">&#9788;</button></div></header>
+</style><link rel="stylesheet" href="extra.css"><link rel="stylesheet" href="app.css?v=1"></head><body>
+<header><button type="button" class="brand" onclick="go('home')"><span class="lg"><img src="logo.png" alt="" onerror="this.style.display='none'"></span>
+<span class="bt"><h1>রাজেন্দ্র স্টুডেন্ট হাব</h1><p>সরকারি রাজেন্দ্র কলেজ, ফরিদপুর</p></span></button>
+<div class="hb"><nav class="h-top"><button type="button" onclick="go('home','sec-doc')">ডকুমেন্ট</button><button type="button" onclick="go('home','sec-serv')">সার্ভিস</button><button type="button" onclick="go('home','sec-acad')">একাডেমিক</button><button type="button" onclick="go('home','sec-tool')">টুল</button><button type="button" onclick="go('home','calsec')">ক্যালেন্ডার</button><button type="button" onclick="go('home','dev')">ডেভেলপার</button></nav>
+<button type="button" class="ib h-stu" id="stb" onclick="openV('stu')"><i data-ic="user"></i><span>Student</span></button>
+<button type="button" class="ib h-icon" onclick="openV('notice')" title="নোটিশ" aria-label="নোটিশ"><i data-ic="bell"></i></button>
+<button type="button" class="ib h-icon" id="th" title="Dark / Light" aria-label="ডার্ক বা লাইট মোড"><i data-ic="sun"></i></button></div></header>
+<div id="scr-home">
+<div class="h-wrap">
+<section class="h-hero" aria-label="হাইলাইট"><div class="h-track" id="heroTrack"></div><div class="h-dots" id="heroDots"></div></section>
+</div>
+<div class="h-wrap"><nav class="h-jump" aria-label="সেকশন"><button type="button" style="--x:#0f8049" onclick="go('home','sec-doc')"><span><i data-ic="doc"></i></span>ডকুমেন্ট</button><button type="button" style="--x:#1d63d8" onclick="go('home','sec-serv')"><span><i data-ic="grid"></i></span>সার্ভিস</button><button type="button" style="--x:#a85a12" onclick="go('home','sec-acad')"><span><i data-ic="book"></i></span>একাডেমিক</button><button type="button" style="--x:#5b3fc4" onclick="go('home','sec-tool')"><span><i data-ic="gear"></i></span>টুল</button><button type="button" style="--x:#c02f5b" onclick="go('home','calsec')"><span><i data-ic="cal"></i></span>ক্যালেন্ডার</button></nav></div>
+<div class="h-wrap h-grid">
+<div class="h-col">
+<section class="h-sec h-doc" id="sec-doc"><div class="h-hd"><span><i data-ic="brief"></i></span><div><h2>ডকুমেন্ট ও চাকরি</h2><p>কভার পেজ, সিভি, ছবি ও আবেদন</p></div></div>
+<div class="h-papers"><button type="button" class="h-paper" onclick="openV('cover')"><i data-ic="doc"></i><b>কভার পেজ</b><small>অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট</small></button><button type="button" class="h-paper" onclick="openV('cv')"><i data-ic="user"></i><b>সিভি মেকার</b><small>সরকারি ও কর্পোরেট</small></button><button type="button" class="h-paper" onclick="openV('resize')"><i data-ic="camera"></i><b>ফটো রিসাইজার</b><small>ছবি ও স্বাক্ষর</small><em>নতুন</em></button><button type="button" class="h-paper" onclick="openV('app')"><i data-ic="edit"></i><b>আবেদনপত্র</b><small>ছুটি, ফি মওকুফ</small></button></div>
+<div class="h-job"><button type="button" class="h-jobh" onclick="jobsOpen('all')"><i data-ic="shield"></i><span>সরকারি চাকরির অফিসিয়াল লিংক</span><i data-ic="right"></i></button><div class="h-chips"><button type="button" onclick="jobsOpen('bcs')">বিসিএস</button><button type="button" onclick="jobsOpen('teach')">শিক্ষক নিয়োগ</button><button type="button" onclick="jobsOpen('bank')">ব্যাংক</button><button type="button" onclick="jobsOpen('def')">প্রতিরক্ষা</button><button type="button" onclick="jobsOpen('police')">পুলিশ</button><button type="button" onclick="jobsOpen('all')">আরও</button></div></div></section>
+<section class="h-sec h-acad" id="sec-acad"><div class="h-hd"><span><i data-ic="book"></i></span><div><h2>একাডেমিক জোন</h2><p>সিলেবাস, প্রশ্ন ও বিভাগ</p></div><button type="button" onclick="openV('lib')">সব দেখুন <i data-ic="right"></i></button></div>
+<div class="h-shelf"><button type="button" class="h-book" style="--x:#8d3b2f;--h:92px" onclick="libOpen('সিলেবাস')"><i data-ic="book"></i><span>সিলেবাস</span></button><button type="button" class="h-book" style="--x:#2f5d50;--h:108px" onclick="libOpen('প্রশ্নপত্র')"><i data-ic="book"></i><span>প্রশ্নপত্র</span></button><button type="button" class="h-book" style="--x:#31497d;--h:84px" onclick="libOpen('সাজেশন')"><i data-ic="book"></i><span>সাজেশন</span></button><button type="button" class="h-book" style="--x:#8a6a1f;--h:100px" onclick="libOpen('নোট')"><i data-ic="book"></i><span>নোট</span></button></div>
+<div class="h-depts"><button type="button" onclick="libOpen('','Bangla')">বাংলা</button><button type="button" onclick="libOpen('','English')">ইংরেজি</button><button type="button" onclick="libOpen('','History')">ইতিহাস</button><button type="button" onclick="libOpen('','Economics')">অর্থনীতি</button><button type="button" onclick="libOpen('','Mathematics')">গণিত</button><button type="button" onclick="openV('dir')">সব বিভাগ ›</button></div>
+<div class="h-minis"><button type="button" onclick="openV('dir')"><i data-ic="school"></i><span><b>বিভাগ তথ্যকেন্দ্র</b><small>সব বিভাগের তথ্য</small></span></button><button type="button" onclick="openV('ai')"><i data-ic="bot"></i><span><b>স্মার্ট সহকারী</b><small class="soon">শীঘ্রই আসছে</small></span></button></div></section>
+</div>
+<div class="h-col">
+<section class="h-sec h-serv" id="sec-serv"><div class="h-hd"><span><i data-ic="grid"></i></span><div><h2>ক্যাম্পাস সার্ভিস</h2><p>টিউশন, কেনাবেচা ও থাকার জায়গা</p></div></div>
+<a class="h-ban" style="--x:#0f4fb8;--y:#3d93ff" href="tuition.html"><i data-ic="cap"></i><span><b>Tuition Hub</b><small>টিউটর খুঁজুন, টিউশন নিন</small></span><em>খুলুন</em></a>
+<a class="h-ban" style="--x:#b4510a;--y:#f28a24" href="marketplace/"><i data-ic="bag"></i><span><b>Campus Hut</b><small>বই ও জিনিস কেনাবেচা</small></span><em>খুলুন</em></a>
+<a class="h-ban" style="--x:#4a32a8;--y:#8a72f0" href="mess.html"><i data-ic="home"></i><span><b>মেস ও হোস্টেল</b><small>কলেজের কাছে থাকার জায়গা</small></span><em>খুলুন</em></a>
+<button type="button" class="h-more" onclick="openV('exp')"><i data-ic="globe"></i><span>নতুন সার্ভিস এখানে যোগ হবে</span><em>শীঘ্রই</em></button></section>
+<div id="ad1" class="h-ads"></div>
+<section class="h-sec h-tool" id="sec-tool"><div class="h-hd"><span><i data-ic="gear"></i></span><div><h2>দরকারি টুল</h2><p>প্রতিদিনের পড়াশোনার কাজে</p></div></div>
+<div class="h-tools"><button type="button" onclick="openV('calc')"><span><i data-ic="calc"></i></span>ক্যালকুলেটর</button><button type="button" onclick="openV('plan')"><span><i data-ic="cal"></i></span>প্ল্যানার</button><button type="button" onclick="openV('pdf')"><span><i data-ic="files"></i></span>PDF টুল</button><button type="button" onclick="openV('notice')"><span><i data-ic="bell"></i></span>নোটিশ</button><button type="button" onclick="openV('noti')"><span><i data-ic="alarm"></i></span>রিমাইন্ডার</button><button type="button" onclick="openV('stu')"><span><i data-ic="lock"></i></span>স্টুডেন্ট লগইন</button><button type="button" onclick="openV('dash')"><span><i data-ic="id"></i></span>ড্যাশবোর্ড</button><button type="button" onclick="openV('admin')"><span><i data-ic="gear"></i></span>অ্যাডমিন</button></div></section>
+</div>
+</div>
+<div class="h-wrap"><div id="ad2" class="h-ads"></div></div>
+<section class="hub" id="calsec"></section>
+<footer class="dev" id="dev"></footer>
+</div>
+<div id="scr-cover" hidden>
+<div class="h-bar"><button type="button" onclick="leaveCover()"><i data-ic="back"></i>হোম</button><h2>কভার পেজ মেকার</h2></div>
 <main>
 <section class="panel">
 <h3>College</h3><select id="clg"><option value="r">Govt. Rajendra College, Faridpur</option><option value="o">Other college</option></select>
@@ -157,13 +194,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
 </section>
 <section><div id="fit"><div class="page" id="pg"></div></div></section>
 </main>
+</div>
 
-<section class="hub" id="hub"><h2>More Student Tools</h2><p>যেকোনো বক্সে ক্লিক করলে টুলটি খুলবে</p><div class="hg" id="hg"></div></section>
 <div id="vw"><div class="in"><div class="panel" id="vwb"></div></div></div>
 
 <div id="adm"><div class="panel" style="max-width:360px;width:100%;text-align:center"><h3 style="justify-content:center">Download shuru korar age</h3><div id="adbox" style="min-height:110px;margin:12px 0;font-size:13px;color:var(--muted)"></div><button class="btn pr" id="adbtn" disabled>Wait</button></div></div>
-<section class="hub" id="calsec"></section>
-<footer class="dev" id="dev"></footer>
+<nav class="h-nav" aria-label="নিচের মেনু"><button type="button" data-nav="home" onclick="go('home')"><i data-ic="home"></i><span>হোম</span></button><button type="button" data-nav="doc" onclick="go('home','sec-doc')"><i data-ic="doc"></i><span>ডকুমেন্ট</span></button><button type="button" data-nav="serv" onclick="go('home','sec-serv')"><i data-ic="grid"></i><span>সার্ভিস</span></button><button type="button" data-nav="acad" onclick="go('home','sec-acad')"><i data-ic="book"></i><span>একাডেমিক</span></button><button type="button" data-nav="me" onclick="openV('me')"><i data-ic="user"></i><span>আমি</span></button></nav>
 <script>
 const $=i=>document.getElementById(i);
 /* ===== ADS (optional) ===== */
@@ -212,7 +248,7 @@ function deco(t,c1){const c2=t.c2;let s='';
  if(t.k==='corner'){s=R(34,34,726,1054,c2,1);[[24,24,1,1],[770,24,-1,1],[24,1098,1,-1],[770,1098,-1,-1]].forEach(q=>s+=`<path d="M${q[0]} ${q[1]+q[3]*80}V${q[1]}H${q[0]+q[2]*80}" fill="none" stroke="${c1}" stroke-width="5"/>`)}
  if(t.k==='side')s=F(0,0,26,1122,c1)+F(32,0,4,1122,c2)+R(44,24,726,1074,c1,1.2);
  return `<svg width="794" height="1122" viewBox="0 0 794 1122">${s}</svg>`}
-function fitText(){const tp=document.querySelector('#pg .tp'),tt=tp&&tp.firstElementChild;if(!tt)return;let fs=28;tt.style.fontSize=fs+'px';
+function fitText(){const tp=document.querySelector('#pg .tp'),tt=tp&&tp.firstElementChild;if(!tt||!tp.clientHeight)return;let fs=28;tt.style.fontSize=fs+'px';
  while(tt.offsetHeight>tp.clientHeight-20&&fs>12){fs--;tt.style.fontSize=fs+'px'}}
 function fillYears(){const ys=YEARS[$('prog').value],old=$('year').selectedIndex;
  $('year').innerHTML=ys.map((y,i)=>`<option value="${i}">${y[0]}</option>`).join('');
@@ -257,7 +293,7 @@ fillYears();
 $('prog').addEventListener('change',fillYears);
 document.querySelectorAll('main input,main select').forEach(e=>{e.addEventListener('input',render);e.addEventListener('change',render)});
 $('upOC').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ocLogo=r.result;render()};r.readAsDataURL(f)};
-$('th').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light'};
+$('th').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('rsh_theme',r.dataset.theme)}catch(e){}};
 $('rs').onclick=()=>{try{localStorage.removeItem('rsh4')}catch(e){}location.reload()};
 /* বাংলা ফন্ট লোড না হওয়া পর্যন্ত অপেক্ষা (ডাউনলোড করা PDF/ছবির জন্য) */
 function banglaFonts(d){return Promise.all([400,700].map(w=>d.fonts.load(w+' 16px SolaimanBN','অ').catch(()=>0)))}
@@ -306,23 +342,6 @@ window.addEventListener('resize',fitP);window.addEventListener('load',fitP);
 if(window.ResizeObserver)new ResizeObserver(fitP).observe($('fit'));
 
 /* ================= FEATURE HUB ================= */
-const HUB=[
-['📄','cover','Cover Page Generator','কভার পেজ তৈরি','live'],
-['🧑‍💼','cv','CV Generator','সিভি তৈরি করুন','live'],
-['✉️','app','Application Generator','আবেদনপত্র তৈরি','live'],
-['🧮','calc','Academic Calculator','GPA, CGPA, Percentage, Attendance','live'],
-['🗓️','plan','Study Planner','রুটিন, লক্ষ্য ও Exam Countdown','live'],
-['🏛️','dir','Department Directory','বিভাগভিত্তিক তথ্যকেন্দ্র','live'],
-['🗂️','pdf','PDF & Document Tools','Image to PDF, Merge, Split, Compress','live'],
-['📚','lib','Academic Resource Library','সিলেবাস, প্রশ্নপত্র, সাজেশন','live'],
-['👤','dash','Student Dashboard','নিজস্ব প্রোফাইল ও ডকুমেন্ট','live'],
-['📢','notice','College Notice Board','নোটিশ ও একাডেমিক আপডেট','live'],
-['🤖','ai','Smart Academic Assistant','AI সহকারী','soon'],
-['🛒','shop','Student Marketplace','বই ও শিক্ষা সরঞ্জাম কেনাবেচা','soon'],
-['🔔','noti','Notification System','তাৎক্ষণিক আপডেট','live'],
-['🛠️','admin','Advanced Admin Dashboard','কোড ছাড়াই ওয়েবসাইট পরিচালনা','soon'],
-['🌐','exp','Future Expansion','অন্য কলেজেও ব্যবহারের পরিকল্পনা','soon']];
-$('hg').innerHTML=HUB.map(h=>`<button class="hc" onclick="openV('${h[1]}')"><span class="ic">${h[0]}</span><b>${h[2]}</b><span>${h[3]}</span><br>${h[4]==='live'?'<em>চালু আছে</em>':'<em class="soon">শীঘ্রই আসছে</em>'}</button>`).join('');
 const SOON={
 pdf:['PDF & Document Tools',['Image to PDF','PDF to Image','PDF Merge / Split','PDF Compress / Rotate','JPG / PNG to PDF','PDF Page Organizer']],
 lib:['Academic Resource Library',['বিভাগভিত্তিক সিলেবাস','পূর্ববর্তী বছরের প্রশ্নপত্র','বইয়ের তালিকা','সাজেশন ও স্টাডি ম্যাটেরিয়াল','বিভাগ, বর্ষ, বিষয় ও শিক্ষাবর্ষ অনুযায়ী খোঁজা']],
@@ -333,14 +352,8 @@ shop:['Student Marketplace',['পুরোনো বই বিক্রি ও �
 noti:['Notification System',['নতুন নোটিশ ও পরীক্ষার তারিখ','ফরম পূরণের সময়সীমা','নতুন শিক্ষাসামগ্রী','পরবর্তীতে Web Push Notification']],
 admin:['Advanced Admin Dashboard',['বিভাগ ও শিক্ষাবর্ষ পরিচালনা','নতুন Template তৈরি','Resource Upload ও Notice Publish','শিক্ষার্থীদের অ্যাকাউন্ট ও ব্যবহারের পরিসংখ্যান','সবকিছু কোড পরিবর্তন ছাড়াই']],
 exp:['Future Expansion',['অন্যান্য কলেজ যুক্ত করা','কলেজভিত্তিক প্রোফাইল ও লোগো','প্রতিষ্ঠানভিত্তিক Document Templates','Student Assistance Network']]};
-const head=t=>`<button class="ib x" onclick="closeV()">✕</button><h2>${t}</h2>`;
-function openV(k){
- if(k==='cover'){window.scrollTo({top:0,behavior:'smooth'});return}
- const b=$('vwb');
- if(SOON[k]){const s=SOON[k];b.innerHTML=head(s[0])+`<p style="color:var(--muted);font-size:13px;margin:6px 0 10px">🚧 এই ফিচারটি শীঘ্রই আসছে। এখানে থাকবে:</p><ul class="ul">${s[1].map(x=>'<li>'+x+'</li>').join('')}</ul>`}
- else{b.innerHTML=head(VW[k][0])+VW[k][1];if(VW[k][2])VW[k][2]()}
- $('vw').style.display='block';document.body.style.overflow='hidden'}
-function closeV(){$('vw').style.display='none';document.body.style.overflow=''}
+const head=t=>`<div class="h-vh"><button class="ib x" onclick="closeV()" aria-label="বন্ধ করুন">✕</button><h2>${t}</h2></div>`;
+/* openV / closeV / go : home.js */
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeV()});
 async function pdfOf(html,name){
  const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:794px;min-height:1122px;background:#fff;color:#111';h.innerHTML=html;document.body.appendChild(h);
@@ -384,9 +397,9 @@ function plT(i){const a=ld('rsh_tk',[]);a[i].k=!a[i].k;sv('rsh_tk',a);plR()}
 function plAE(){if(!$('exn').value||!$('exd').value)return;const a=ld('rsh_ex',[]);a.push({n:$('exn').value,d:$('exd').value});sv('rsh_ex',a);$('exn').value='';plR()}
 function plAT(){if(!$('tkn').value)return;const a=ld('rsh_tk',[]);a.push({n:$('tkn').value,k:0,d:($('tkd')||{}).value||''});sv('rsh_tk',a);$('tkn').value='';plR()}
 function dirR(){const q=$('dq').value.toLowerCase();$('dgr').innerHTML=Object.entries(DEPT).filter(([e,b])=>(e+b).toLowerCase().includes(q)).map(([e,b])=>`<button class="hc" onclick="pickDept('${e}')"><b>${b}</b><span>Department of ${e}</span></button>`).join('')}
-function pickDept(e){closeV();$('clg').value='r';$('dept').value=e;render();window.scrollTo({top:0,behavior:'smooth'})}
+function pickDept(e){$('clg').value='r';$('dept').value=e;render();go('cover')}
 
-['pdf','lib','dash','notice','noti'].forEach(k=>delete SOON[k]);
+['pdf','lib','dash','notice','noti','shop','admin'].forEach(k=>delete SOON[k]);
 /* ===== ADMIN DATA: নোটিশ ও রিসোর্স এখানে যোগ করুন, সবাই দেখতে পাবে ===== */
 const NOTICES=[/* {d:'2026-11-24',c:'পরীক্ষা',t:'নোটিশের শিরোনাম',x:'বিস্তারিত',u:'link (optional)'} */];
 const RES=[/* {t:'শিরোনাম',dept:'English',yr:'First Year',type:'প্রশ্নপত্র',u:'https://...'} */];
@@ -407,7 +420,7 @@ function noticeR(){return [...NOTICES].sort((a,b)=>b.d.localeCompare(a.d)).map(n
 const DSF=['dsn','dsr','dsg','dss','dsp'];
 function dsS(){sv('rsh_pf',{...Object.fromEntries(DSF.map(i=>[i,$(i).value])),dd:$('dsd').value,pg:$('dsq').value,yr:$('dsy').selectedIndex});$('dsm').textContent='সংরক্ষিত ✅'}
 function dsY(){$('dsy').innerHTML=YEARS[$('dsq').value].map((y,i)=>`<option value="${i}">${y[0]}</option>`).join('')}
-function dsA(){dsS();$('name').value=$('dsn').value;$('roll').value=$('dsr').value;$('reg').value=$('dsg').value;$('sess').value=$('dss').value;$('ph').value=$('dsp').value;$('dept').value=$('dsd').value;$('prog').value=$('dsq').value;fillYears();$('year').selectedIndex=$('dsy').selectedIndex;render();closeV();window.scrollTo({top:0,behavior:'smooth'})}
+function dsA(){dsS();$('name').value=$('dsn').value;$('roll').value=$('dsr').value;$('reg').value=$('dsg').value;$('sess').value=$('dss').value;$('ph').value=$('dsp').value;$('dept').value=$('dsd').value;$('prog').value=$('dsq').value;fillYears();$('year').selectedIndex=$('dsy').selectedIndex;render();go('cover')}
 async function notiOn(){if(!('Notification' in window))return alert('এই ব্রাউজারে সাপোর্ট নেই');const p=await Notification.requestPermission();$('nm').textContent=p==='granted'?'চালু হয়েছে ✅ সাইট খুললে ৩ দিনের মধ্যে পরীক্ষা থাকলে জানানো হবে':'অনুমতি দেওয়া হয়নি';if(p==='granted')notiChk()}
 function notiChk(){try{if(Notification.permission!=='granted')return;const td=new Date(new Date().toDateString());ld('rsh_ex',[]).forEach(e=>{const n=Math.ceil((new Date(e.d)-td)/864e5);if(n>=0&&n<=3)new Notification('📚 '+e.n,{body:n?n+' দিন বাকি':'আজ পরীক্ষা!'})})}catch(e){}}
 notiChk();
@@ -439,19 +452,9 @@ dir:['Department Directory',`<input id="dq" placeholder="বিভাগ খু�
 <script src="calendar.js"></script>
 <script src="cvtpl.js"></script>
 <script src="cv.js"></script>
-<script src="tuition.js"></script>
-<script src="student.js"></script>
-<script src="market.js"></script>
-<script src="admin.js"></script>
-<script>
-document.addEventListener('click',function(e){
-  var b=e.target.closest('.hc');
-  if(b&&/'shop'/.test(b.getAttribute('onclick')||'')){
-    e.preventDefault();e.stopImmediatePropagation();
-    location.href='marketplace/';
-  }
-},true);
-</script>
-<script src="hub-loader.js"></script>
-<script src="hub-loader.js"></script>
+<script src="resizer.js?v=1"></script>
+<script src="jobs.js?v=1"></script>
+<script src="home.js?v=1"></script>
+<script src="student.js?v=4"></script>
+<script src="hub-loader.js?v=4"></script>
 </body></html>

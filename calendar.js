@@ -53,7 +53,7 @@
 
   function mount() {
     var s = document.getElementById('calsec'); if (!s) return;
-    s.innerHTML = '<h2>📅 Student Calendar</h2><p>Study Planner-এর পরীক্ষা ও লক্ষ্য হাইলাইট হবে। Student Login করলে আপনার ক্লাসের রুটিনও (নীল রঙে) দেখাবে</p><div class="cal" id="calbox"></div>';
+    s.innerHTML = '<h2>' + (window.hIcon ? hIcon('cal') : '') + 'স্টুডেন্ট ক্যালেন্ডার</h2><p>প্ল্যানারের পরীক্ষা ও লক্ষ্য এখানে দেখাবে। লগইন করলে ক্লাস রুটিনও (নীল রঙে) দেখাবে।</p><div class="cal" id="calbox"></div>';
     document.getElementById('calbox').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.id === 'calP') { cur.setMonth(cur.getMonth() - 1); calR(); return; }
