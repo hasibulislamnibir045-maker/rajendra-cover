@@ -186,18 +186,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
  <main class="cv-form">
 
   <div class="cc">
-   <h3>🏫 College o Bibhag</h3>
-   <label>College</label>
-   <select id="clg"><option value="r">Govt. Rajendra College, Faridpur</option><option value="o">Other college</option></select>
-   <div id="oc" style="display:none"><label>College name</label><input id="ocn" placeholder="Your college name"><label>Department name</label><input id="ocd" placeholder="Your department"><label>College logo</label><input type="file" id="upOC" accept="image/*"></div>
-   <div id="rd"><label>Department</label><select id="dept"></select></div>
-   <div class="r">
-    <div><label>Program</label><select id="prog"><option>Honours</option><option>Degree (Pass)</option><option>Masters</option></select></div>
-    <div><label>Year</label><select id="year"></select></div>
-   </div>
-  </div>
-
-  <div class="cc">
    <h3>🎨 Design</h3>
    <div class="r">
     <div><label>Main colour</label><input type="color" id="color"></div>
@@ -210,6 +198,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
   </div>
 
   <div class="cc">
+   <h3>🏫</h3>
+   <label>College</label>
+   <select id="clg"><option value="r">Govt. Rajendra College, Faridpur</option><option value="o">Other college</option></select>
+   <div id="oc" style="display:none"><label>College name</label><input id="ocn" placeholder="Your college name"><label>Department name</label><input id="ocd" placeholder="Your department"><label>College logo</label><input type="file" id="upOC" accept="image/*"></div>
+   <div id="rd"><label>Department</label><select id="dept"></select></div>
+   <div class="r">
+    <div><label>Program</label><select id="prog"><option>Honours</option><option>Degree (Pass)</option><option>Masters</option></select></div>
+    <div><label>Year</label><select id="year"></select></div>
+   </div>
+  </div>
+
+ 
+  <div class="cc">
    <h3>📝 Assignment</h3>
    <label>Topic</label><input id="topic" placeholder="Assignment topic">
    <div class="r">
@@ -219,13 +220,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
   </div>
 
   <div class="cc">
-   <h3>👨‍🏫 Prapok (Submitted to)</h3>
+   <h3>👨‍🏫 Submitted to</h3>
    <label>Teacher name (optional)</label><input id="toName" placeholder="Teacher name">
    <label>Designation</label><input id="toDesig" placeholder="Designation" value="Head of the Department">
   </div>
 
   <div class="cc">
-   <h3>🎓 Prostutokarok (Submitted by)</h3>
+   <h3>🎓Submitted by</h3>
    <label>Your name</label><input id="name" placeholder="Your name">
    <div class="r">
     <div><label>Class roll</label><input id="roll"></div>
@@ -233,7 +234,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
    </div>
    <div class="r">
     <div><label>Reg. no (optional)</label><input id="reg"></div>
-    <div><label>Mobile (optional)</label><input id="ph" type="tel"></div>
+    <div><label>Mobile</label><input id="ph" type="tel"></div>
    </div>
    <label>Submission date</label><input type="date" id="date">
   </div>
