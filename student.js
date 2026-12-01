@@ -41,7 +41,7 @@
     if ($('stw')) draw();
   }
   function label() {
-    var b = $('stb'); if (b) b.textContent = DAT && DAT.me ? '👤 ' + String(DAT.me.n).split(' ')[0] : '👤 Student';
+    var b = $('stb'), s = b && b.querySelector('span'); if (s) s.textContent = DAT && DAT.me ? String(DAT.me.n).split(' ')[0] : 'Student';
   }
   function load() {
     if (!ME) return Promise.resolve();
@@ -123,10 +123,10 @@
     tab: function (t) { tab = t; draw(); },
     refresh: function () { load(); },
     out: function () { if (window.HubAuth) HubAuth.signOut(); },
-    cal: function () { closeV(); var c = $('calsec'); if (c) c.scrollIntoView({ behavior: 'smooth' }); },
+    cal: function () { go('home', 'calsec'); },
     cover: function () {
       /* cover page-e name auto-fill (email login system-e dept/roll nei) */
-      var me = DAT.me; $('name').value = me.n; render(); closeV(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      var me = DAT.me; $('name').value = me.n; render(); go('cover');
     }
   };
 
@@ -141,9 +141,7 @@
     } catch (e) {}
   };
 
-  /* hub-e tile + header button + view */
-  HUB.splice(1, 0, ['👤', 'stu', 'Student Login', 'প্রোফাইল, ক্লাস রুটিন ও আপডেট', 'live']);
-  $('hg').innerHTML = HUB.map(function (h) { return '<button class="hc" onclick="openV(\'' + h[1] + '\')"><span class="ic">' + h[0] + '</span><b>' + h[2] + '</b><span>' + h[3] + '</span><br>' + (h[4] === 'live' ? '<em>চালু আছে</em>' : '<em class="soon">শীঘ্রই আসছে</em>') + '</button>'; }).join('');
+  /* header button + view */
   VW.stu = ['Student Login & Dashboard', '<div id="stw"></div>', function () { draw(); }];
   label();
   /* login sync — HubAuth load hole-i jure jabe */
