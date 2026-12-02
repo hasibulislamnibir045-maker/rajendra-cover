@@ -26,6 +26,7 @@
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     right: '<path d="m9 18 6-6-6-6"/>',
+    sync: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/>',
     back: '<path d="M19 12H5M12 19l-7-7 7-7"/>'
   };
   function ic(n) { return '<svg class="hi" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
