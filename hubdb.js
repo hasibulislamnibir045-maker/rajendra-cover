@@ -48,13 +48,14 @@ window.HUBDB = (function () {
     return q.then(function (r) {
       if (r.error) throw r.error;
       return r.data.map(function (x) {
-        return { id: x.id, t: x.title, dept: x.dept || '', yr: x.yr || '', type: x.type, u: x.url };
+        return { id: x.id, t: x.title, dept: x.dept || '', yr: x.yr || '', type: x.type, u: x.url, a: x.author || '', at: x.created_at || '' };
       });
     });
   }
   function addResource(v) {
     return uid().then(function (id) {
       var row = { title: v.t, dept: v.dept || null, yr: v.yr || null, type: v.type || '\u09A8\u09CB\u099F', url: v.u, created_by: id };
+      if (v.a) row.author = v.a;
       return client().from('resources').insert(row).then(function (r) { if (r.error) throw r.error; });
     });
   }
@@ -237,6 +238,44 @@ window.HUBDB = (function () {
     });
   }
 
+  /* ---------- Dept reps, bookshelf files, community links (supabase/migrations/0006) ---------- */
+  function rows(r) { if (r.error) throw r.error; return r.data || []; }
+  function getGroups() {
+    return client().from('hub_groups').select('*').order('sort', { ascending: true }).order('created_at', { ascending: true }).limit(300).then(rows);
+  }
+  function addGroup(v) {
+    return client().from('hub_groups').insert(v).select().then(changed);
+  }
+  function setGroup(id, patch) { return client().from('hub_groups').update(patch).eq('id', id).select().then(changed); }
+  function delGroup(id) { return client().from('hub_groups').delete().eq('id', id).select().then(changed); }
+  function getReps() { return client().from('dept_reps').select('*').order('dept', { ascending: true }).limit(300).then(rows); }
+  function addRep(v) {
+    return client().from('dept_reps').insert({ dept: v.dept, email: String(v.email).trim().toLowerCase(), name: v.name || null }).select().then(changed);
+  }
+  function delRep(id) { return client().from('dept_reps').delete().eq('id', id).select().then(changed); }
+  function repNames() { return client().from('hub_rep_names').select('dept,name').limit(300).then(rows); }
+  /* je dept-er rep ami (admin hole shob row ashe, tai alada check) */
+  function myRepDepts() {
+    return client().from('dept_reps').select('dept,email').limit(300).then(rows).then(function (a) {
+      var em = me && String(me.email || '').toLowerCase();
+      return a.filter(function (x) { return x.email === em; }).map(function (x) { return x.dept; });
+    });
+  }
+  function uploadResourceFile(file, dept) {
+    var ext = (String(file.name).match(/\.(\w{1,5})$/) || [])[1] || 'bin';
+    var path = String(dept || 'all').replace(/[^\w]+/g, '_').toLowerCase() + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext.toLowerCase();
+    var box = client().storage.from('resources');
+    return box.upload(path, file, { contentType: file.type || undefined, cacheControl: '31536000' }).then(function (r) {
+      if (r.error) throw r.error;
+      return box.getPublicUrl(path).data.publicUrl;
+    });
+  }
+  function delResourceFile(url) {
+    var m = String(url || '').split('/storage/v1/object/public/resources/')[1];
+    if (!m) return Promise.resolve();
+    return client().storage.from('resources').remove([decodeURIComponent(m)]).then(function () {}, function () {});
+  }
+
   /* ---------- Auth ---------- */
   function user() { return me; }
   function profile() {
@@ -275,6 +314,8 @@ window.HUBDB = (function () {
     getMess: getMess, addMess: addMess, myMess: myMess, delMess: delMess,
     getCampaigns: getCampaigns, addCampaign: addCampaign, setCampaign: setCampaign, delCampaign: delCampaign,
     uploadCampaignImage: uploadCampaignImage,
+    getGroups: getGroups, addGroup: addGroup, setGroup: setGroup, delGroup: delGroup, getReps: getReps, addRep: addRep, delRep: delRep,
+    repNames: repNames, myRepDepts: myRepDepts, uploadResourceFile: uploadResourceFile, delResourceFile: delResourceFile,
     client: client, user: user, profile: profile, isAdmin: isAdmin,
     signIn: signIn, signUp: signUp, session: session, signOut: signOut, today: today
   };
