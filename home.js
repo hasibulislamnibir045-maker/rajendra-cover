@@ -120,10 +120,11 @@
   };
 
   /* ---------- "Ami" menu ---------- */
-  VW.me = ['প্রোফাইল', '<div class="h-list" id="mew"></div>', function () {
+  VW.me = ['সেটিংস', '<div class="h-list" id="mew"></div>', function () {
     var me = window.stuMe && window.stuMe();
     var R = [
       ['user', me ? esc(me.n) : 'প্রোফাইল', me ? 'তথ্য, ক্লাস রুটিন ও আপডেট' : 'লগইন করুন বা নতুন অ্যাকাউন্ট খুলুন', "openV('stu')"],
+      ['book', 'লাইব্রেরি', 'সব বিভাগের বই, নোট ও প্রশ্ন', "openV('lib')"],
       ['bell', 'কলেজ নোটিশ', 'নোটিশ ও একাডেমিক আপডেট', "openV('notice')"],
       ['alarm', 'রিমাইন্ডার', 'পরীক্ষার আগে নোটিফিকেশন', "openV('noti')"],
       ['gear', 'অ্যাডমিন প্যানেল', 'ওয়েবসাইট পরিচালনা (অ্যাডমিন)', "openV('admin')"],

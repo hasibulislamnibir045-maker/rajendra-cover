@@ -41,7 +41,8 @@
     if ($('stw')) draw();
   }
   function label() {
-    var b = $('stb'), s = b && b.querySelector('span'); if (s) s.textContent = DAT && DAT.me ? String(DAT.me.n).split(' ')[0] : 'Student';
+    var b = $('stb'), n = DAT && DAT.me ? String(DAT.me.n || '').trim() : '', av = ''; try { av = localStorage.getItem('rsh_ava') || ''; } catch (e) {}
+    if (b) { b.classList.toggle('in', !!n); b.innerHTML = n && av ? '<img alt="" src="' + esc(av.replace(/^"|"$/g, '')) + '">' : '<b>' + (n ? esc(n.charAt(0).toUpperCase()) : '👤') + '</b>'; }
   }
   function load() {
     if (!ME) return Promise.resolve();
@@ -147,7 +148,7 @@
       im.onload = function () {
         var c = document.createElement('canvas'), z = 200, m = Math.min(im.width, im.height); c.width = c.height = z;
         c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z);
-        URL.revokeObjectURL(u); try { sv('rsh_ava', c.toDataURL('image/jpeg', .82)); } catch (e) {} draw();
+        URL.revokeObjectURL(u); try { sv('rsh_ava', c.toDataURL('image/jpeg', .82)); } catch (e) {} label(); draw();
       };
       im.src = u;
     },

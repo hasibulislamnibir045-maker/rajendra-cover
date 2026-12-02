@@ -48,7 +48,7 @@ window.HUBDB = (function () {
     return q.then(function (r) {
       if (r.error) throw r.error;
       return r.data.map(function (x) {
-        return { id: x.id, t: x.title, dept: x.dept || '', yr: x.yr || '', type: x.type, u: x.url, a: x.author || '', at: x.created_at || '' };
+        return { id: x.id, t: x.title, dept: x.dept || '', yr: x.yr || '', type: x.type, u: x.url, a: x.author || '', at: x.created_at || '', by: x.uploader_name || '', uid: x.created_by || '' };
       });
     });
   }
@@ -56,9 +56,18 @@ window.HUBDB = (function () {
     return uid().then(function (id) {
       var row = { title: v.t, dept: v.dept || null, yr: v.yr || null, type: v.type || '\u09A8\u09CB\u099F', url: v.u, created_by: id };
       if (v.a) row.author = v.a;
+      if (v.by) row.uploader_name = v.by;
       return client().from('resources').insert(row).then(function (r) { if (r.error) throw r.error; });
     });
   }
+  function getShelf() {
+    return client().from('hub_shelf').select('resource_id,added_at,resources(*)').order('added_at', { ascending: false }).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      return (r.data || []).filter(function (x) { return x.resources; }).map(function (x) { return x.resources; });
+    });
+  }
+  function addShelf(resId) { return client().from('hub_shelf').insert({ resource_id: resId }).then(function (r) { if (r.error && r.error.code !== '23505') throw r.error; }); }
+  function delShelf(resId) { return client().from('hub_shelf').delete().eq('resource_id', resId).then(function (r) { if (r.error) throw r.error; }); }
   function delResource(id) {
     return client().from('resources').delete().eq('id', id).then(function (r) { if (r.error) throw r.error; });
   }
@@ -303,10 +312,14 @@ window.HUBDB = (function () {
       return me;
     });
   }
+  function oauth(provider) {
+    return client().auth.signInWithOAuth({ provider: provider, options: { redirectTo: location.origin + location.pathname } }).then(function (r) { if (r.error) throw r.error; });
+  }
   function signOut() { return client().auth.signOut().then(function () { me = null; myProfile = null; }); }
 
   return {
     getNotices: getNotices, addNotice: addNotice, delNotice: delNotice,
+    getShelf: getShelf, addShelf: addShelf, delShelf: delShelf,
     getResources: getResources, addResource: addResource, delResource: delResource,
     getRoutines: getRoutines, addRoutine: addRoutine, delRoutine: delRoutine,
     getTutors: getTutors, addTutor: addTutor, myTutors: myTutors, delTutor: delTutor,
@@ -317,6 +330,6 @@ window.HUBDB = (function () {
     getGroups: getGroups, addGroup: addGroup, setGroup: setGroup, delGroup: delGroup, getReps: getReps, addRep: addRep, delRep: delRep,
     repNames: repNames, myRepDepts: myRepDepts, uploadResourceFile: uploadResourceFile, delResourceFile: delResourceFile,
     client: client, user: user, profile: profile, isAdmin: isAdmin,
-    signIn: signIn, signUp: signUp, session: session, signOut: signOut, today: today
+    signIn: signIn, signUp: signUp, oauth: oauth, session: session, signOut: signOut, today: today
   };
 })();
