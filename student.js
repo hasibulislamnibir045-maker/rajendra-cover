@@ -76,19 +76,35 @@
     return out;
   }
   function authUI() {
-    return '<p style="color:var(--muted);font-size:13px;margin:4px 0 8px">সাইটের সব ফিচারের জন্য একটাই লগইন — ইমেইল ও পাসওয়ার্ড দিয়ে ঢুকুন।</p>' +
+    var P = [['cal', 'ক্লাস রুটিন ও পরীক্ষার কাউন্টডাউন'], ['bell', 'কলেজ নোটিশ ও আপডেট'], ['id', 'তথ্য সেভ করে কভার পেজে বসান'], ['shield', 'একটাই লগইন, সাইটের সব ফিচারে']];
+    return '<div class="pf-hero"><div class="pf-ava">' + ic('user') + '</div><h3>স্বাগতম!</h3><p>লগইন করে নিজের স্টুডেন্ট প্রোফাইল খুলুন</p></div>' +
+      '<div class="pf-card"><div class="pf-perks">' + P.map(function (p) { return '<div><span>' + ic(p[0]) + '</span>' + p[1] + '</div>'; }).join('') + '</div>' +
       (msg ? '<div class="res" style="margin:8px 0">' + esc(msg) + '</div>' : '') +
-      '<button class="btn pr" onclick="HubAuth.open()">🔑 লগইন / নতুন অ্যাকাউন্ট</button>';
+      '<button class="pf-cta" onclick="HubAuth.open()">লগইন / নতুন অ্যাকাউন্ট</button></div>';
   }
+  function ic(n) { return window.hIcon ? hIcon(n) : ''; }
+  function ini(n) { var p = String(n || 'S').trim().split(/\s+/); return (p[0].charAt(0) + (p[1] ? p[1].charAt(0) : '')).toUpperCase(); }
+  function prof() { var o = ld('rsh_pf', null) || {}; return { n: o.dsn, roll: o.dsr, reg: o.dsg, ses: o.dss, ph: o.dsp, dep: o.dd, prog: o.pg }; }
   function dashUI() {
-    var me = DAT.me, td = new Date(new Date().toDateString()), h = '';
-    h += '<div class="tuc"><b>👤 ' + esc(me.n) + '</b><p>' + esc(me.email) + '</p>' +
-      '<div class="act"><button class="ib" onclick="STU.cal()">📅 ক্যালেন্ডার</button><button class="ib" onclick="STU.refresh()">🔄 রিফ্রেশ</button><button class="ib" onclick="STU.out()">বের হন</button></div></div>';
-    var soon = exams(4);
-    if (soon.length) h += '<div class="res" style="margin:8px 0">🔔 ' + soon.map(function (x) { return esc(x.r.sub) + ' — ' + (x.i ? bn(x.i) + ' দিন বাকি' : 'আজ!'); }).join(' · ') + '</div>';
+    var me = DAT.me, td = new Date(new Date().toDateString()), h = '', pf = prof(), ava = ld('rsh_ava', '');
+    var F = [['dep', 'বিভাগ', pf.dep], ['prog', 'প্রোগ্রাম', pf.prog], ['roll', 'রোল', pf.roll], ['reg', 'রেজিস্ট্রেশন', pf.reg], ['ses', 'সেশন', pf.ses], ['ph', 'ফোন', pf.ph]];
+    var filled = F.filter(function (f) { return f[2]; }).length, pct = Math.round(filled / F.length * 100);
+    var today = window.stuRt(ds(td)).filter(function (r) { return r.k === 'class'; }).length, soon = exams(30), nx = soon[0];
+    var chips = [pf.dep, pf.prog, pf.ses].filter(Boolean).map(function (c) { return '<em>' + esc(c) + '</em>'; }).join('');
+    h += '<div class="pf-hero"><label class="pf-ava" title="ছবি বদলান">' + (ava ? '<img alt="" src="' + esc(ava) + '">' : '<b>' + esc(ini(pf.n || me.n)) + '</b>') +
+      '<span class="pf-cam">' + ic('camera') + '</span><input type="file" accept="image/*" onchange="STU.ava(this)" hidden></label>' +
+      '<h3>' + esc(pf.n || me.n) + '</h3><p>' + esc(me.email) + '</p>' +
+      '<div class="pf-chips"><em class="ok">✔ ভেরিফাইড লগইন</em>' + (chips || '<em>Govt. Rajendra College</em>') + '</div></div>';
+    h += '<div class="pf-stats"><div><b>' + bn(today) + '</b><small>আজকের ক্লাস</small></div><div><b>' + (nx ? (nx.i ? bn(nx.i) + ' দিন' : 'আজ') : '—') + '</b><small>' + (nx ? 'পরের পরীক্ষা' : 'পরীক্ষা নেই') + '</small></div><div><b>' + bn(DAT.nt.length) + '</b><small>নোটিশ</small></div></div>';
+    if (nx) h += '<div class="pf-next"><span>' + ic('alarm') + '</span><div><b>' + esc(nx.r.sub) + '</b><small>' + (nx.i ? bn(nx.i) + ' দিন বাকি' : 'আজই পরীক্ষা!') + ' · ' + bn(nx.d.getDate() + ' ' + MBN[nx.d.getMonth()]) + '</small></div></div>';
+    h += '<div class="pf-card"><div class="pf-ch"><b>আমার তথ্য</b><button onclick="openV(\'dash\')">' + ic('edit') + ' সম্পাদনা</button></div>' +
+      '<div class="pf-bar"><i style="width:' + pct + '%"></i></div><small class="pf-pct">প্রোফাইল ' + bn(pct) + '% সম্পূর্ণ' + (pct < 100 ? ' — ড্যাশবোর্ডে বাকি তথ্য দিন' : '') + '</small>' +
+      '<div class="pf-info">' + F.map(function (f) { return '<div><small>' + f[1] + '</small><b>' + (f[2] ? esc(f[2]) : '—') + '</b></div>'; }).join('') + '</div></div>';
+    h += '<div class="pf-acts">' + [['cal', 'ক্যালেন্ডার', 'STU.cal()', '#1456d6,#4f9bff'], ['doc', 'কভার পেজ', 'STU.cover()', '#f97316,#ffb15c'], ['user', 'সিভি', "openV('cv')", '#6a3fe0,#a68aff'], ['alarm', 'রিমাইন্ডার', "openV('noti')", '#0d9d62,#46cd95'], ['id', 'ড্যাশবোর্ড', "openV('dash')", '#e23c64,#ff7d98'], ['sync', 'রিফ্রেশ', 'STU.refresh()', '#0f93ab,#2fc4d8']].map(function (a) {
+      return '<button onclick="' + a[2] + '"><span style="background:linear-gradient(135deg,' + a[3] + ')">' + ic(a[0]) + '</span>' + a[1] + '</button>'; }).join('') + '</div>';
     if (msg) h += '<div class="res" style="margin:8px 0">' + esc(msg) + '</div>';
-    var T = [['today', '🗓️ রুটিন'], ['exam', '📝 পরীক্ষা'], ['notice', '📢 নোটিশ'], ['res', '📚 রিসোর্স']];
-    h += '<div class="tu-tabs">' + T.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="STU.tab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
+    var T = [['today', 'রুটিন'], ['exam', 'পরীক্ষা'], ['notice', 'নোটিশ'], ['res', 'রিসোর্স']];
+    h += '<div class="pf-tabs">' + T.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="STU.tab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
     if (tab === 'today') {
       var any = 0;
       for (var i = 0; i < 7; i++) {
@@ -111,6 +127,7 @@
         return '<div class="ex"><span><b>' + esc(r.t) + '</b><br><small style="color:var(--muted)">' + esc(r.yr) + ' · ' + esc(r.type) + '</small></span><a class="ib" style="text-decoration:none;font-size:13px" href="' + esc(r.u) + '" target="_blank" rel="noopener">খুলুন</a></div>';
       }).join('') || '<p class="cal-e">কোনো রিসোর্স এখনো যোগ হয়নি</p>';
     }
+    h += '<button class="pf-out" onclick="STU.out()">বের হন</button>';
     return h;
   }
   function draw() {
@@ -122,6 +139,16 @@
   window.STU = {
     tab: function (t) { tab = t; draw(); },
     refresh: function () { load(); },
+    ava: function (inp) {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var im = new Image(), u = URL.createObjectURL(f);
+      im.onload = function () {
+        var c = document.createElement('canvas'), z = 200, m = Math.min(im.width, im.height); c.width = c.height = z;
+        c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z);
+        URL.revokeObjectURL(u); try { sv('rsh_ava', c.toDataURL('image/jpeg', .82)); } catch (e) {} draw();
+      };
+      im.src = u;
+    },
     out: function () { if (window.HubAuth) HubAuth.signOut(); },
     cal: function () { go('home', 'calsec'); },
     cover: function () {
@@ -142,7 +169,7 @@
   };
 
   /* header button + view */
-  VW.stu = ['Student Login & Dashboard', '<div id="stw"></div>', function () { draw(); }];
+  VW.stu = ['স্টুডেন্ট প্রোফাইল', '<div id="stw"></div>', function () { draw(); }];
   label();
   /* login sync — HubAuth load hole-i jure jabe */
   var hook = function () {
