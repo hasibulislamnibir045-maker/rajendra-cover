@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="fonts/bangla.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="dlmenu.js?v=1"></script>
 <script>(function(s){s.dataset.zone='12334183',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <style>
 :root{--gold:#3ddc84;--g:#0f7a3f;--bg:#04120a;--panel:rgba(5,26,15,.82);--line:rgba(61,220,132,.3);--text:#eaf7ef;--muted:#9fc4ad;--input:#082016}
@@ -162,7 +162,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
 <button type="button" class="h-more" onclick="openV('exp')"><i data-ic="globe"></i><span>নতুন সার্ভিস এখানে যোগ হবে</span><em>শীঘ্রই</em></button></section>
 <div id="ad1" class="h-ads"></div>
 <section class="h-sec h-tool" id="sec-tool"><div class="h-hd"><span><i data-ic="gear"></i></span><div><h2>দরকারি টুল</h2><p>প্রতিদিনের পড়াশোনার কাজে</p></div></div>
-<div class="h-tools"><button type="button" onclick="openV('calc')"><span><i data-ic="calc"></i></span>ক্যালকুলেটর</button><button type="button" onclick="openV('plan')"><span><i data-ic="cal"></i></span>প্ল্যানার</button><button type="button" onclick="openV('pdf')"><span><i data-ic="files"></i></span>PDF টুল</button><button type="button" onclick="openV('notice')"><span><i data-ic="bell"></i></span>নোটিশ</button><button type="button" onclick="openV('noti')"><span><i data-ic="alarm"></i></span>রিমাইন্ডার</button><button type="button" onclick="openV('stu')"><span><i data-ic="lock"></i></span>স্টুডেন্ট লগইন</button><button type="button" onclick="openV('dash')"><span><i data-ic="id"></i></span>ড্যাশবোর্ড</button><button type="button" onclick="openV('admin')"><span><i data-ic="gear"></i></span>অ্যাডমিন</button></div></section>
+<div class="h-tools"><button type="button" onclick="openV('calc')"><span><i data-ic="calc"></i></span>ক্যালকুলেটর</button><button type="button" onclick="openV('plan')"><span><i data-ic="cal"></i></span>প্ল্যানার</button><button type="button" onclick="openV('pdf')"><span><i data-ic="files"></i></span>PDF টুল</button><button type="button" onclick="openV('notice')"><span><i data-ic="bell"></i></span>নোটিশ</button><button type="button" onclick="openV('noti')"><span><i data-ic="alarm"></i></span>রিমাইন্ডার</button><button type="button" onclick="openV('stu')"><span><i data-ic="user"></i></span>প্রোফাইল</button><button type="button" onclick="openV('admin')"><span><i data-ic="gear"></i></span>অ্যাডমিন</button></div></section>
 </div>
 </div>
 <div class="h-wrap"><div id="ad2" class="h-ads"></div></div>
@@ -174,8 +174,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
 <div class="cv-wrap">
 
  <div class="cv-dl">
-  <button class="btn pr" id="dl">&#11015; PDF</button>
-  <button class="btn pr" id="dli">&#128247; PNG</button>
+  <button class="btn pr" id="dl">&#11015; ডাউনলোড ▾</button>
   <button class="btn gh" id="rs">&#8635; Reset</button>
  </div>
 
@@ -245,7 +244,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}input[type=colo
 <div id="vw"><div class="in"><div class="panel" id="vwb"></div></div></div>
 
 <div id="adm"><div class="panel" style="max-width:360px;width:100%;text-align:center"><h3 style="justify-content:center">Download shuru korar age</h3><div id="adbox" style="min-height:110px;margin:12px 0;font-size:13px;color:var(--muted)"></div><button class="btn pr" id="adbtn" disabled>Wait</button></div></div>
-<nav class="h-nav" aria-label="নিচের মেনু"><button type="button" data-nav="home" onclick="go('home')"><i data-ic="home"></i><span>হোম</span></button><button type="button" data-nav="doc" onclick="go('home','sec-doc')"><i data-ic="doc"></i><span>ডকুমেন্ট</span></button><button type="button" data-nav="serv" onclick="go('home','sec-serv')"><i data-ic="grid"></i><span>সার্ভিস</span></button><button type="button" data-nav="acad" onclick="go('home','sec-acad')"><i data-ic="book"></i><span>একাডেমিক</span></button><button type="button" data-nav="me" onclick="openV('me')"><i data-ic="user"></i><span>আমি</span></button></nav>
+<nav class="h-nav" aria-label="নিচের মেনু"><button type="button" data-nav="home" onclick="go('home')"><i data-ic="home"></i><span>হোম</span></button><button type="button" data-nav="doc" onclick="go('home','sec-doc')"><i data-ic="doc"></i><span>ডকুমেন্ট</span></button><button type="button" data-nav="serv" onclick="go('home','sec-serv')"><i data-ic="grid"></i><span>সার্ভিস</span></button><button type="button" data-nav="acad" onclick="go('home','sec-acad')"><i data-ic="book"></i><span>একাডেমিক</span></button><button type="button" data-nav="me" onclick="openV('me')"><i data-ic="user"></i><span>প্রোফাইল</span></button></nav>
 <script>
 const $=i=>document.getElementById(i);
 /* ===== ADS (optional) ===== */
@@ -363,20 +362,14 @@ async function renderCanvas(){
  }finally{fr.remove()}}
 async function download(kind){
  if(ADS_ON&&!await adGate())return;
- const b=kind==='pdf'?$('dl'):$('dli'),old=b.innerHTML;b.disabled=true;b.textContent=kind==='pdf'?'Generating PDF...':'Generating image...';
+ const b=$('dl'),old=b.innerHTML;b.disabled=true;b.textContent='তৈরি হচ্ছে...';
  try{
   const cv=await renderCanvas();
   const nm=($('name').value.trim()||'Student').replace(/[^\w\-]+/g,'_');
-  if(kind==='pdf'){
-   const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
-   pdf.addImage(cv.toDataURL('image/jpeg',.98),'JPEG',0,0,210,297);pdf.save('Cover_'+nm+'.pdf');
-  }else{
-   await new Promise(res=>cv.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='Cover_'+nm+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);res()},'image/png'));
-  }
+  await DL.export(kind,[cv],'Cover_'+nm);
  }catch(e){alert('Download hocche na, page refresh kore abar try koro.');console.error(e)}
  b.disabled=false;b.innerHTML=old}
-$('dl').onclick=()=>download('pdf');
-$('dli').onclick=()=>download('img');
+DL.attach($('dl'),download);
 (function(){const d=new Date();$('date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  let restored=false;
  try{const o=JSON.parse(localStorage.getItem('rsh4')||'null');
@@ -475,7 +468,7 @@ const VW={
 pdf:['PDF & Document Tools',`<p style="color:var(--muted);font-size:13px;margin:4px 0 8px">ফাইল আপনার ফোনেই প্রসেস হয়, কোথাও আপলোড হয় না</p><input type="file" id="pf" multiple accept="image/*,application/pdf"><label>Split-এর জন্য পেজ (যেমন 1-3,5)</label><input id="pr" placeholder="1-3,5"><div class="r"><button class="btn pr" onclick="pdfRun('i2p')">Image → PDF</button><button class="btn pr" onclick="pdfRun('merge')">PDF Merge</button><button class="btn pr" onclick="pdfRun('split')">PDF Split</button><button class="btn pr" onclick="pdfRun('rot')">PDF Rotate 90°</button></div><p style="color:var(--muted);font-size:12px;margin-top:8px">Split ও Rotate প্রথম ফাইলে কাজ করে। Merge-এ একসাথে একাধিক PDF বাছাই করুন।</p>`],
 lib:['Academic Resource Library',`${F2(`<div><label>বিভাগ</label><select id="ld" onchange="libR()"><option value="">সব বিভাগ</option>${DO}</select></div>`,IN('lq','খুঁজুন','বিষয় / বর্ষ / ধরন'))}<div id="lr" oninput="libR()"></div>`,()=>{$('lq').oninput=libR;libR()}],
 notice:['College Notice Board',noticeR()],
-dash:['Student Dashboard',`<p style="color:var(--muted);font-size:13px;margin:4px 0">একবার তথ্য সেভ করুন, কভার পেজে এক ক্লিকে বসে যাবে (শুধু এই ডিভাইসে সেভ থাকে)</p>${IN('dsn','নাম')}${F2(IN('dsr','রোল'),IN('dsg','রেজি. নং'))}${F2(IN('dss','সেশন','2025-2026'),IN('dsp','মোবাইল','','tel'))}
+dash:['প্রোফাইল তথ্য সম্পাদনা',`<p style="color:var(--muted);font-size:13px;margin:4px 0">একবার তথ্য সেভ করুন, কভার পেজে এক ক্লিকে বসে যাবে (শুধু এই ডিভাইসে সেভ থাকে)</p>${IN('dsn','নাম')}${F2(IN('dsr','রোল'),IN('dsg','রেজি. নং'))}${F2(IN('dss','সেশন','2025-2026'),IN('dsp','মোবাইল','','tel'))}
 ${F2(`<div><label>বিভাগ</label><select id="dsd">${DO}</select></div>`,`<div><label>স্তর</label><select id="dsq" onchange="dsY()"><option>Honours</option><option>Degree (Pass)</option><option>Masters</option></select></div>`)}<label>বর্ষ</label><select id="dsy"></select>
 <div class="r"><button class="btn pr" onclick="dsS()">সেভ করুন</button><button class="btn gh" onclick="dsA()">কভার পেজে ব্যবহার করুন</button></div><div class="res" id="dsm" style="margin-top:8px">My Documents: CV ও Planner এই ব্রাউজারে সেভ হয়</div>`,()=>{dsY();const o=ld('rsh_pf',null);if(o){DSF.forEach(i=>$(i).value=o[i]||'');$('dsd').value=o.dd;$('dsq').value=o.pg;dsY();$('dsy').selectedIndex=o.yr||0}}],
 noti:['Notification System',`<p style="color:var(--muted);font-size:13px;margin:4px 0 8px">Study Planner-এ যোগ করা পরীক্ষা ৩ দিনের মধ্যে থাকলে সাইট খুললে ব্রাউজার নোটিফিকেশন আসবে। Web Push (সাইট বন্ধ থাকলেও) পরে সার্ভার দিয়ে যোগ করা যাবে।</p><button class="btn pr" onclick="notiOn()">🔔 নোটিফিকেশন চালু করুন</button><div class="res" id="nm" style="margin-top:8px">—</div>`],
@@ -496,7 +489,7 @@ plan:['Study Planner',`<div class="two"><div><h3>Exam Countdown</h3>${F2(IN('exn
 dir:['Department Directory',`<input id="dq" placeholder="বিভাগ খুঁজুন..." oninput="dirR()"><p style="color:var(--muted);font-size:12px;margin:8px 0">বিভাগে ক্লিক করলে কভার পেজে সেই বিভাগ সিলেক্ট হবে</p><div class="hg" id="dgr"></div>`,dirR]};
 </script>
 <script src="calendar.js"></script>
-<script src="cvtpl.js"></script><script src="cvtpl2.js"></script>
+<script src="cvtpl2.js"></script>
 <script src="cv.js"></script>
 <script src="resizer.js?v=1"></script>
 <script src="jobs.js?v=1"></script>
