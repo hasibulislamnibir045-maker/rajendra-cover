@@ -4,7 +4,7 @@
    ছবি না দিলে নামের প্রথম অক্ষর দেখাবে। তালিকা ফাঁকা থাকলে কৃতজ্ঞতা অংশটি দেখাবে না। */
 (function () {
   var CREDITS = [
-    /* { name: 'পেজের নাম', note: 'আমাকে সাহায্য করেছেন', img: 'credits/page.jpg', url: 'https://www.facebook.com/…' }, */
+    { name: 'Rajendrian Short Stories', note: 'Special Thanks & Info Credit', img: 'Rajendrian.jpg', url: 'https://www.facebook.com/RajendrianShortStories1.0' }, 
   ];
   var el = document.getElementById('dev'); if (!el || typeof DEV === 'undefined') return;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
