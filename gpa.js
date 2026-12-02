@@ -5,9 +5,11 @@
 (function(){
  const GP={'A+':4,'A':3.75,'A-':3.5,'B+':3.25,'B':3,'B-':2.75,'C+':2.5,'C':2.25,'D':2,'F':0};
  const GR=Object.keys(GP);
- /* ক্রেডিট ইনপুট এখন বন্ধ (SHOW_CREDIT=false): সব বিষয় সমান ক্রেডিট (১) ধরে গড় হিসাব হয়।
-    পরের আপডেটে ক্রেডিটসহ চালু করতে শুধু true করলেই হবে। */
- const SHOW_CREDIT=false;
+ /* ক্রেডিট ইনপুট চালু (SHOW_CREDIT=true): GPA = Σ(ক্রেডিট × পয়েন্ট) ÷ মূল বিষয়ের মোট ক্রেডিট।
+    ৪র্থ বিষয়: (GP − ২.০০, ০-এর নিচে নয়) × ওই বিষয়ের ক্রেডিট মূল যোগফলে যোগ হয়। */
+ const SHOW_CREDIT=true;
+ /* ৪র্থ/Optional বিষয়: এখন বন্ধ। সব বিষয় সাধারণ বিষয় হিসেবে গণনা হয়। ভবিষ্যতে লাগলে true করুন। */
+ const SHOW_FOURTH=false;
 
  /* ===== ৪র্থ বিষয়ের নিয়ম: এক জায়গায় আলাদা রাখা আছে =====
     এখন ব্যবহৃত নিয়ম: ৪র্থ বিষয়ের GP থেকে ২.০০ বাদ দিয়ে যা থাকে, তার × ক্রেডিট মূল পয়েন্টে যোগ হয়;
@@ -64,8 +66,8 @@
   document.querySelectorAll('#g2rows .g2row').forEach((row,i)=>{
    const x=chk(row.querySelector('.c'),row.querySelector('.g'),row.querySelector('.cr'),'বিষয় '+(i+1));
    if(x&&x!=='empty'&&x!=='err')main.push(x)});
-  const f=chk($('g2fc'),$('g2fg'),$('g2fr'),'৪র্থ বিষয়');
-  if(f&&f!=='empty'&&f!=='err')fourth=f;
+  if(SHOW_FOURTH){const f=chk($('g2fc'),$('g2fg'),$('g2fr'),'৪র্থ বিষয়');
+   if(f&&f!=='empty'&&f!=='err')fourth=f}
   if(!main.length&&!errs.length)errs.push('অন্তত একটি বিষয়ের গ্রেড ও ক্রেডিট দিন');
   return{errs,main,fourth}}
 
@@ -193,8 +195,8 @@
  <div id="g2form">
  <div class="g2card"><h3>🎓 Honours ১ম বর্ষ GPA Calculator</h3><div class="g2hint">${SHOW_CREDIT?'আপনার NU রেজাল্ট শিট দেখে প্রতিটি বিষয়ের কোড, গ্রেড ও ক্রেডিট দিন।':'আপনার NU রেজাল্ট শিট দেখে প্রতিটি বিষয়ের কোড ও গ্রেড দিন। ক্রেডিট দিতে হবে না।'}</div>
   <div id="g2rows"></div><button type="button" class="g2add" onclick="gpa2.add()">+ বিষয় যোগ করুন</button></div>
- <div class="g2fc"><h3>⭐ ৪র্থ বিষয় / Optional Subject</h3><div class="g2hint">আপনার রেজাল্ট শিটে ৪র্থ বিষয় থাকলে এখানে তথ্য দিন। না থাকলে খালি রাখুন।</div>
-  <div class="g2fr"${SHOW_CREDIT?'':' style="grid-template-columns:1.2fr 1fr"'}><input id="g2fc" placeholder="কোর্স কোড" inputmode="numeric" maxlength="10"><select id="g2fg">${opts()}</select>${SHOW_CREDIT?'<input id="g2fr" class="cr2" type="number" step="0.5" min="0" inputmode="decimal" placeholder="ক্রেডিট">':''}</div></div>
+ ${SHOW_FOURTH?` <div class="g2fc"><h3>⭐ ৪র্থ বিষয় / Optional Subject</h3><div class="g2hint">আপনার রেজাল্ট শিটে ৪র্থ বিষয় থাকলে এখানে তথ্য দিন। না থাকলে খালি রাখুন।</div>
+  <div class="g2fr"${SHOW_CREDIT?'':' style="grid-template-columns:1.2fr 1fr"'}><input id="g2fc" placeholder="কোর্স কোড" inputmode="numeric" maxlength="10"><select id="g2fg">${opts()}</select>${SHOW_CREDIT?'<input id="g2fr" class="cr2" type="number" step="0.5" min="0" inputmode="decimal" placeholder="ক্রেডিট">':''}</div></div>`:''}
  <div class="g2err" id="g2err"></div>
  <div class="g2btns"><button type="button" class="g2go" onclick="gpa2.calc()">GPA হিসাব করুন</button><button type="button" class="g2rs" onclick="gpa2.reset()">↺ রিসেট</button></div></div>
  <div id="g2res"></div>
