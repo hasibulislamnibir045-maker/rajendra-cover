@@ -42,7 +42,7 @@
   }
   function label() {
     var b = $('stb'), n = DAT && DAT.me ? String(DAT.me.n || '').trim() : '', av = ''; try { av = localStorage.getItem('rsh_ava') || ''; } catch (e) {}
-    if (b) { b.classList.toggle('in', !!n); b.innerHTML = n && av ? '<img alt="" src="' + esc(av.replace(/^"|"$/g, '')) + '">' : '<b>' + (n ? esc(n.charAt(0).toUpperCase()) : '👤') + '</b>'; }
+    if (b) { b.classList.toggle('in', !!n); b.innerHTML = n && av ? '<img alt="" src="' + esc(av.replace(/^"|"$/g, '')) + '">' : (n ? '<b>' + esc(n.charAt(0).toUpperCase()) + '</b>' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'); }
   }
   function load() {
     if (!ME) return Promise.resolve();

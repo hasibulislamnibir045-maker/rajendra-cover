@@ -631,3 +631,15 @@ body.rd-on{overflow:hidden}
 /* home library banner */
 .h-libbn{display:flex;align-items:center;gap:11px;width:100%;margin:10px 0 0;padding:10px 14px;border:0;border-radius:16px;cursor:pointer;text-align:left;color:#fff;font-family:SolaimanBN,Inter,sans-serif;background:linear-gradient(110deg,#1456d6,#3d93ff 62%,#f97316 150%);box-shadow:0 6px 16px rgba(20,86,214,.25)}
 .h-libbn span{font-size:26px}.h-libbn div{flex:1;min-width:0}.h-libbn b{display:block;font-size:15.5px}.h-libbn small{display:block;font-size:11.5px;opacity:.92;line-height:1.35}.h-libbn i{font-style:normal;font-size:24px}
+
+/* v5: header avatar (no emoji clipping) + footer card aligned with the page */
+header .h-ava{line-height:0;padding:0;aspect-ratio:1/1;min-width:34px;max-width:34px;overflow:hidden}
+header .h-ava svg{display:block}
+.dev.ft,:root[data-theme] .dev.ft{width:calc(100% - 24px);max-width:620px;margin:14px auto 18px;padding:12px 12px 10px;border:1px solid var(--h-line);border-radius:18px;background:var(--h-card);box-shadow:0 4px 14px rgba(20,86,214,.08);text-align:center}
+.dev.ft .ft-th{padding-bottom:10px;margin-bottom:8px;border-bottom:1px dashed var(--h-line)}
+.dev.ft .ft-cr{margin-bottom:0}
+.dev.ft .ft-c{max-width:100%;box-shadow:0 2px 8px rgba(20,86,214,.08)}
+.dev.ft .ft-c b{font-size:13px}
+.dev.ft .ft-row{text-align:left}
+.dev.ft .ft-cp{flex:1;min-width:0}
+.dev.ft .ft-db{flex:none}
