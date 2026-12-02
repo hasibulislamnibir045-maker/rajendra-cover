@@ -1,0 +1,5 @@
+/* Header avatar: show the complete uploaded photo instead of cropping it. */
+header .h-ava img {
+  object-fit: contain;
+  background: #fff;
+}
