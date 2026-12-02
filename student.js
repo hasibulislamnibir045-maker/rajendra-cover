@@ -97,6 +97,7 @@
       '<div class="pf-chips"><em class="ok">✔ ভেরিফাইড লগইন</em>' + (chips || '<em>Govt. Rajendra College</em>') + '</div></div>';
     h += '<div class="pf-stats"><div><b>' + bn(today) + '</b><small>আজকের ক্লাস</small></div><div><b>' + (nx ? (nx.i ? bn(nx.i) + ' দিন' : 'আজ') : '—') + '</b><small>' + (nx ? 'পরের পরীক্ষা' : 'পরীক্ষা নেই') + '</small></div><div><b>' + bn(DAT.nt.length) + '</b><small>নোটিশ</small></div></div>';
     if (nx) h += '<div class="pf-next"><span>' + ic('alarm') + '</span><div><b>' + esc(nx.r.sub) + '</b><small>' + (nx.i ? bn(nx.i) + ' দিন বাকি' : 'আজই পরীক্ষা!') + ' · ' + bn(nx.d.getDate() + ' ' + MBN[nx.d.getMonth()]) + '</small></div></div>';
+    h += '<div class="pf-card bs-card"><div class="pf-ch"><b>📚 আমার বুকশেলফ</b></div><div id="pf-shelf"></div></div><div class="pf-card" id="pf-groups"></div><div id="pf-rep"></div>';
     h += '<div class="pf-card"><div class="pf-ch"><b>আমার তথ্য</b><button onclick="openV(\'dash\')">' + ic('edit') + ' সম্পাদনা</button></div>' +
       '<div class="pf-bar"><i style="width:' + pct + '%"></i></div><small class="pf-pct">প্রোফাইল ' + bn(pct) + '% সম্পূর্ণ' + (pct < 100 ? ' — সম্পাদনা করে বাকি তথ্য দিন' : '') + '</small>' +
       '<div class="pf-info">' + F.map(function (f) { return '<div><small>' + f[1] + '</small><b>' + (f[2] ? esc(f[2]) : '—') + '</b></div>'; }).join('') + '</div></div>';
@@ -134,6 +135,7 @@
     var w = $('stw'); if (!w) return;
     if (busy) { w.innerHTML = '<p class="cal-e">লোড হচ্ছে...</p>'; return; }
     w.innerHTML = (ME && DAT) ? dashUI() : authUI();
+    if (ME && DAT && window.DZ) DZ.mount();
   }
 
   window.STU = {

@@ -4,7 +4,7 @@
    - Notice + Routine + Resource + Tuition + Mess manage kora jay */
 (function () {
   var admin = false, busy = 0, msg = '';
-  var N = [], R = [], RE = [], C = [], campErr = '';
+  var N = [], R = [], RE = [], C = [], campErr = '', REP = [], GR = [], repErr = '';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function bn(n) { return String(n).replace(/\d/g, function (d) { return '\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF'[+d]; }); }
@@ -18,7 +18,7 @@
   function load() {
     if (!admin) return;
     busy = 1; draw();
-    Promise.all([HUBDB.getNotices(), HUBDB.getRoutines(null, null, null), HUBDB.getResources(null, null), loadC()]).then(function (r) {
+    Promise.all([HUBDB.getNotices(), HUBDB.getRoutines(null, null, null), HUBDB.getResources(null, null), loadC(), loadRG()]).then(function (r) {
       N = r[0]; R = r[1]; RE = r[2]; busy = 0; draw();
     }).catch(function (e) { msg = e.message; busy = 0; draw(); });
   }
@@ -32,11 +32,61 @@
     });
   }
 
+  function loadRG() {
+    return Promise.all([HUBDB.getReps(), HUBDB.getGroups()]).then(function (a) { REP = a[0]; GR = a[1]; repErr = ''; }).catch(function (e) {
+      REP = []; GR = [];
+      repErr = /dept_reps|hub_groups|PGRST205|42P01/.test((e.code || '') + ' ' + (e.message || ''))
+        ? 'এটি চালু করতে আগে supabase/migrations/0006_dept_reps_community.sql ফাইলটি Supabase SQL Editor-এ RUN করুন।' : 'লোড হয়নি: ' + e.message;
+    });
+  }
+  function dsel(id, none) {
+    var D = typeof DEPT !== 'undefined' ? DEPT : {};
+    return '<select id="' + id + '">' + (none ? '<option value="">' + none + '</option>' : '') + Object.keys(D).map(function (k) { return '<option value="' + esc(k) + '">' + esc(D[k]) + ' (' + esc(k) + ')</option>'; }).join('') + '</select>';
+  }
+  function repUI() {
+    if (repErr) return '<p class="hub-empty">' + esc(repErr) + '</p>';
+    var h = '<p class="hub-sub">বিভাগের প্রতিনিধির <b>ইমেইল</b> দিন (সে এই ইমেইলে সাইটে অ্যাকাউন্ট খুলে লগইন করলে নিজের প্রোফাইলে "প্রতিনিধি প্যানেল" পাবে। অন্য কেউ দেখবে না)। প্রতিনিধি শুধু নিজের বিভাগের বই, নোট, সিলেবাস, প্রশ্ন ও গ্রুপ লিংক দিতে পারবে।</p>' +
+      '<form class="hub-form" id="repF"><label>বিভাগ *</label>' + dsel('rp_d') + '<label>ইমেইল *</label><input id="rp_e" type="email" required placeholder="rep@gmail.com"><label>নাম (শিক্ষার্থীরা দেখবে)</label><input id="rp_n" maxlength="80" placeholder="যেমন: রাহিম উদ্দিন">' +
+      '<button type="submit" class="hub-btn">প্রতিনিধি বানান</button></form><div class="hub-sub" style="margin-top:14px">মোট: <b>' + bn(REP.length) + '</b> জন প্রতিনিধি</div>';
+    REP.forEach(function (r) {
+      h += '<article class="hub-card"><h4>' + esc(r.name || r.email) + '</h4><p><small>' + esc((typeof DEPT !== 'undefined' && DEPT[r.dept]) || r.dept) + ' · ' + esc(r.email) + '</small></p><div class="hub-tools"><button class="hub-btn2" onclick="ADM.delRep(\'' + esc(r.id) + '\')">🗑️ সরান</button></div></article>';
+    });
+    return h;
+  }
+  function commUI() {
+    if (repErr) return '<p class="hub-empty">' + esc(repErr) + '</p>';
+    var P = (window.DZ && DZ.PLAT) || {};
+    var h = '<form class="hub-form" id="grF"><label>কোথায় দেখাবে</label><select id="gr_s" onchange="document.getElementById(\'gr_dw\').style.display=this.value===\'dept\'?\'block\':\'none\'"><option value="college">পুরো কলেজের জন্য (হোমে কমিউনিটি সেকশন)</option><option value="dept">নির্দিষ্ট বিভাগের জন্য</option></select>' +
+      '<div id="gr_dw" style="display:none"><label>বিভাগ</label>' + dsel('gr_d') + '</div>' +
+      '<label>ধরন</label><select id="gr_p">' + Object.keys(P).map(function (k) { return '<option value="' + k + '">' + esc(P[k][0]) + '</option>'; }).join('') + '</select>' +
+      '<label>নাম *</label><input id="gr_t" maxlength="90" required placeholder="যেমন: রাজেন্দ্র কলেজ অফিসিয়াল পেজ">' +
+      '<label>ছোট বর্ণনা</label><input id="gr_x" maxlength="150"><label>লিংক (https://…) *</label><input id="gr_u" required placeholder="https://facebook.com/…">' +
+      '<label>ক্রম (ছোট আগে)</label><input id="gr_o" type="number" value="0"><button type="submit" class="hub-btn">যোগ করুন</button></form>' +
+      '<div class="hub-sub" style="margin-top:14px">মোট: <b>' + bn(GR.length) + '</b> লিংক</div>';
+    GR.forEach(function (g) {
+      h += '<article class="hub-card"><h4>' + esc(g.title) + '</h4><p><small>' + esc((P[g.platform] || [g.platform])[0]) + ' · ' + (g.scope === 'dept' ? esc((typeof DEPT !== 'undefined' && DEPT[g.dept]) || g.dept) : 'পুরো কলেজ') + '</small></p><div class="hub-tools"><a class="hub-btn2" href="' + esc(g.url) + '" target="_blank" rel="noopener">🔗 খুলুন</a><button class="hub-btn2" onclick="ADM.delGr(\'' + esc(g.id) + '\')">🗑️ মুছুন</button></div></article>';
+    });
+    return h;
+  }
+  function saveRep(e) {
+    e.preventDefault();
+    HUBDB.addRep({ dept: v('rp_d'), email: v('rp_e'), name: v('rp_n') }).then(function () { toast('প্রতিনিধি বানানো হয়েছে ✅'); return loadRG(); }).then(draw).catch(function (er) { toast('হয়নি: ' + er.message); });
+  }
+  function saveGr(e) {
+    e.preventDefault();
+    var sc = v('gr_s'), u = v('gr_u');
+    if (!/^https:\/\/[^\s"'<>]+$/i.test(u)) return toast('লিংক https:// দিয়ে শুরু হতে হবে');
+    HUBDB.addGroup({ scope: sc, dept: sc === 'dept' ? v('gr_d') : null, platform: v('gr_p'), title: v('gr_t'), description: v('gr_x') || null, url: u, sort: parseInt(v('gr_o'), 10) || 0 })
+      .then(function () { toast('লিংক যোগ হয়েছে ✅'); return loadRG(); }).then(draw).catch(function (er) { toast('হয়নি: ' + er.message); });
+  }
+
   function head() {
     return '<div class="hub-tabs">' +
       '<button class="' + (tab === 'notice' ? 'on' : '') + '" onclick="ADM.tab(\'notice\')">\uD83D\uDCE2 \u09A8\u09CB\u099F\u09BF\u09B6</button>' +
       '<button class="' + (tab === 'routine' ? 'on' : '') + '" onclick="ADM.tab(\'routine\')">\uD83D\uDCC5 \u09B0\u09C1\u099F\u09BF\u09A8</button>' +
       '<button class="' + (tab === 'resource' ? 'on' : '') + '" onclick="ADM.tab(\'resource\')">\uD83D\uDCDA \u09B0\u09BF\u09B8\u09CB\u09B0\u09CD\u09B8</button>' +
+      '<button class="' + (tab === 'rep' ? 'on' : '') + '" onclick="ADM.tab(\'rep\')">🎓 প্রতিনিধি</button>' +
+      '<button class="' + (tab === 'comm' ? 'on' : '') + '" onclick="ADM.tab(\'comm\')">💬 কমিউনিটি</button>' +
       '<button class="' + (tab === 'camp' ? 'on' : '') + '" onclick="ADM.tab(\'camp\')">📣 ক্যাম্পেইন</button>' +
       '</div>';
   }
@@ -142,13 +192,17 @@
     }
     var h = head();
     if (busy) { w.innerHTML = h + '<p class="hub-empty">\u09B2\u09CB\u09A1 \u09B9\u099A\u09CD\u099B\u09C7\u2026</p>'; return; }
-    h += tab === 'notice' ? noticeUI() : tab === 'routine' ? routineUI() : tab === 'camp' ? campUI() : resourceUI();
+    h += tab === 'notice' ? noticeUI() : tab === 'routine' ? routineUI() : tab === 'camp' ? campUI() : tab === 'rep' ? repUI() : tab === 'comm' ? commUI() : resourceUI();
     w.innerHTML = h;
     var f = document.getElementById('campF'); if (f) f.onsubmit = saveC;
+    f = document.getElementById('repF'); if (f) f.onsubmit = saveRep;
+    f = document.getElementById('grF'); if (f) f.onsubmit = saveGr;
   }
 
   window.ADM = {
     tab: function (t) { tab = t; draw(); },
+    delRep: function (id) { if (!confirm('প্রতিনিধি সরাবেন?')) return; HUBDB.delRep(id).then(loadRG).then(draw).catch(function (e) { toast('হয়নি: ' + e.message); }); },
+    delGr: function (id) { if (!confirm('মুছে ফেলবেন?')) return; HUBDB.delGroup(id).then(loadRG).then(draw).catch(function (e) { toast('হয়নি: ' + e.message); }); },
     onC: function (id, on) { HUBDB.setCampaign(id, { active: on }).then(refreshC).catch(function (e) { toast('হয়নি: ' + e.message); }); },
     delC: function (id) { if (!confirm('মুছে ফেলবেন?')) return; HUBDB.delCampaign(id).then(function () { toast('মুছে ফেলা হয়েছে'); return refreshC(); }).catch(function (e) { toast('হয়নি: ' + e.message); }); },
     delN: function (id) { if (!confirm('\u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09AC\u09C7\u09A8?')) return; HUBDB.delNotice(id).then(function () { toast('\u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09BE \u09B9\u09DF\u09C7\u099B\u09C7'); load(); }); },
