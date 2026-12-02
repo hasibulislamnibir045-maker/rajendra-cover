@@ -105,14 +105,15 @@
         '<div class="hub-card">' +
           '<div class="hub-card-head"><b>👤 লগইন</b><button class="hub-x" onclick="HubAuth.close()">✕</button></div>' +
           '<p class="hub-sub">এক লগইন দিয়েই সব ফিচার — নোটিশ, রিসোর্স, রুটিন</p>' +
-          '<div class="ha-soc"><button type="button" onclick="HubAuth.social(\'google\')"><b class="g">G</b> Google দিয়ে চালিয়ে যান</button><button type="button" onclick="HubAuth.social(\'facebook\')"><b class="f">f</b> Facebook দিয়ে চালিয়ে যান</button></div><div class="ha-or"><span>অথবা ইমেইল দিয়ে</span></div>' +
+          
           '<div class="hub-tabs">' +
             '<button class="' + (mode === 'login' ? 'on' : '') + '" onclick="HubAuth.mode(\'login\')">🔑 লগইন</button>' +
             '<button class="' + (mode === 'reg' ? 'on' : '') + '" onclick="HubAuth.mode(\'reg\')">📝 নতুন অ্যাকাউন্ট</button>' +
           '</div>' +
           (msg ? '<div class="hub-msg">' + esc(msg) + '</div>' : '') +
           body +
-        '</div>' +
+          '<div class="ha-or"><span>অথবা</span></div><div class="ha-soc"><button type="button" onclick="HubAuth.social(\'google\')"><b class="g">G</b>Google</button><button type="button" onclick="HubAuth.social(\'facebook\')"><b class="f">f</b>Facebook</button></div>' +
+          '</div>' +
       '</div>';
     var emEl = document.getElementById('ha_em');
     if (emEl && !busy) emEl.focus();
