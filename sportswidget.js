@@ -11,7 +11,7 @@
   var sb = supabase.createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   var LIVE = ['live', 'paused', 'ht', 'pens', 'innings_break'], esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var css = document.createElement('style');
-  css.textContent = '.szw{margin:10px 12px;border-radius:16px;background:linear-gradient(135deg,#062A35,#063B3B);color:#fff;padding:12px 14px;display:block;text-decoration:none;box-shadow:0 4px 14px rgba(6,42,53,.25);border:1.5px solid #ff9d1966}' +
+  css.textContent = '.szw{margin:8px 12px 10px;border-radius:16px;background:linear-gradient(135deg,#062A35,#063B3B);color:#fff;padding:12px 14px;display:block;text-decoration:none;box-shadow:0 4px 14px rgba(6,42,53,.25);border:1.5px solid #ff9d1966}' +
     '.szw-h{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#ff9d19;font-weight:800;letter-spacing:.06em;margin-bottom:8px}.szw-h em{font-style:normal;color:#e8f0f0;font-weight:600;letter-spacing:0;font-size:11px;opacity:.85}' +
     '.szw-b{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}.szw-b>div{font-size:12.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.szw-b>div span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.szw-l{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}' +
@@ -29,7 +29,7 @@
     if (!on('enabled') || !on('home_section')) { if (card) card.remove(), card = null; if (fab) fab.remove(), fab = null; return; }
     var live = on('show_live') ? ms.filter(function (m) { return LIVE.indexOf(m.status) >= 0; }) : [], fin = ms.filter(function (m) { return m.status === 'finished'; }).sort(function (a, b) { return new Date(b.finished_at) - new Date(a.finished_at); });
     var up = on('show_upcoming') ? ms.filter(function (m) { return m.status === 'scheduled' && m.scheduled_at; }).sort(function (a, b) { return new Date(a.scheduled_at) - new Date(b.scheduled_at); }) : [];
-    var feat = (set && set.featured_match && live.filter(function (m) { return m.id === set.featured_match; })[0]) || live[0] || fin[0] || up[0];
+    var feat = (set && set.featured_match && live.filter(function (m) { return m.id === set.featured_match; })[0]) || live[0]; /* card only while a match is actually live */
     /* floating button */
     var fabOn = on('floating_btn') && live.length;
     if (fabOn) { if (!fab) { fab = document.createElement('a'); fab.className = 'szw-fab'; document.body.appendChild(fab); } fab.href = 'sports/#/m/' + live[0].id; fab.innerHTML = '<i></i>LIVE' + (live.length > 1 ? ' · ' + live.length : ''); } else if (fab) { fab.remove(); fab = null; }
@@ -40,7 +40,7 @@
     var foot = isLive ? (ck ? (function () { var i = inn.filter(function (x) { return x.match_id === feat.id && x.status === 'live'; })[0]; return i ? esc(nm(i.batting_team_id)) + ' ' + i.runs + '/' + i.wickets + ' (' + ov(i.legal_balls) + ' ov)' : 'Innings Break'; })() : (feat.status === 'ht' ? 'Half Time' : feat.status === 'pens' ? 'Penalty Shootout' : '<span data-szc>' + Math.floor(((feat.clock_sec || 0) + (feat.clock_at ? (Date.now() - new Date(feat.clock_at)) / 1000 : 0)) / 60) + '′</span>')) :
       fin1 ? (feat.winner_team_id ? esc(nm(feat.winner_team_id)) + ' won' : 'Match drawn') + ' · Full Time' : new Date(feat.scheduled_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
     var html = '<div class="szw-h"><span>' + (isLive ? '<i class="szw-d"></i>LIVE NOW' : fin1 ? 'FINAL RESULT' : 'UP NEXT') + '</span><em>' + esc(t.name || 'Sports Zone') + '</em></div><div class="szw-b"><div>' + logo(feat.home_team_id) + '<span>' + esc(nm(feat.home_team_id)) + '</span></div><div class="szw-s">' + mid + '</div><div>' + logo(feat.away_team_id) + '<span>' + esc(nm(feat.away_team_id)) + '</span></div></div><div class="szw-f">' + foot + '</div>';
-    if (!card) { var h = host(); if (!h) return; card = document.createElement('a'); card.className = 'szw'; h.parentNode.insertBefore(card, h.nextSibling); }
+    if (!card) { var h = host(); if (!h) return; card = document.createElement('a'); card.className = 'szw'; h.parentNode.insertBefore(card, h); }
     card.href = 'sports/#/m/' + feat.id; card.innerHTML = html;
   }
   function pull() {
@@ -55,7 +55,7 @@
       var set = {}; (r[0].data || []).forEach(function (s) { set[s.key] = s.value; }); T = {}; (r[1].data || []).forEach(function (t) { T[t.id] = t; }); TO = {}; (r[2].data || []).forEach(function (t) { TO[t.id] = t; });
       var ms = [].concat(r[3].data || [], r[4].data || [], r[5].data || []), ids = ms.map(function (m) { return m.id; });
       return (ids.length ? sb.from('cricket_innings').select('*').in('match_id', ids) : Promise.resolve({ data: [] })).then(function (i) { render(set, ms, i.data || []); });
-    }).catch(function (e) { /* migration not run yet or offline: stay silent on the main site */ }).then(function () { busy = 0; });
+    }).catch(function (e) { window.__szwErr = e; /* silent on the main site */ }).then(function () { busy = 0; });
   }
   var deb; function soon() { clearTimeout(deb); deb = setTimeout(pull, 400); }
   function start() {
