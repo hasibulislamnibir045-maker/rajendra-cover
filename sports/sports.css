@@ -255,3 +255,4 @@ nav.sz-sub{position:sticky;top:51px;z-index:30;display:flex;gap:6px;overflow-x:a
 .sz-ov .ch i.w{background:var(--r);color:#fff;box-shadow:0 2px 6px #e5393555}
 .sz-ov .ch i.ex{background:#fff0d6;color:#a35f00;border-color:var(--o);border-radius:99px}
 .sz-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#5d6b6c;margin:4px 0 10px}.sz-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.sz-toplogin{background:var(--o);color:var(--n);font-weight:800;font-size:12.5px;padding:7px 13px;border-radius:99px;white-space:nowrap}@media(min-width:860px){.sz-toplogin{display:none}}@media(max-width:400px){.sz-conn em{display:none}}
