@@ -86,9 +86,9 @@
       (m.status === 'finished' ? SZ.resultText(m, t) : (ck ? SZ.period(m) : (m.status === 'live' ? '<span data-clock="' + m.id + '">' + SZ.clockTxt(m) + '</span> · ' : '') + SZ.period(m)));
     return '<a class="sz-mc' + (live ? ' is-live' : '') + (opt.cls ? ' ' + opt.cls : '') + '" href="#/m/' + m.id + '" data-mid="' + m.id + '">' +
       '<div class="sz-mc-h"><span>' + SZ.esc(t.name || '') + ' · ' + (SZ.STAGE[m.stage] || '') + '</span>' + SZ.badge(m) + '</div>' +
-      '<div class="sz-mc-b"><div class="sz-side">' + SZ.logo(m.home_team_id) + '<span>' + SZ.esc(h.name) + '</span></div>' +
+      '<div class="sz-mc-b"><div class="sz-side">' + SZ.logo(m.home_team_id) + '<span>' + SZ.esc(h.short_name || h.name) + '</span></div>' +
       '<div class="sz-sc">' + side(m.home_team_id, m.home_score) + mid + (m.status === 'scheduled' ? '' : '<i>-</i>') + side(m.away_team_id, m.away_score) + '</div>' +
-      '<div class="sz-side r">' + SZ.logo(m.away_team_id) + '<span>' + SZ.esc(a.name) + '</span></div></div>' +
+      '<div class="sz-side r">' + SZ.logo(m.away_team_id) + '<span>' + SZ.esc(a.short_name || a.name) + '</span></div></div>' +
       '<div class="sz-mc-f">' + foot + '</div></a>';
   };
   SZ.resultText = function (m, t) {
