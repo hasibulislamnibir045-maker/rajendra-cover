@@ -29,15 +29,32 @@
     });
     return h + '</div>';
   };
+  /* football: substitutes sit on the same field panel (bench strip under the pitch) */
   SZ.subs = function (rows, players) {
     var pm = {}; players.forEach(function (p) { pm[p.id] = p; });
     var s = rows.filter(function (r) { return !r.is_starter; }); if (!s.length) return '';
-    return '<h4 class="sz-h4">Substitutes</h4><div class="sz-subs">' + s.map(function (r) { var p = pm[r.player_id] || {}; return '<div class="sz-pc">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : '<b>' + esc(r.shirt_no || p.jersey || '–') + '</b>') + '<span>' + esc(p.name || '') + '<small>' + esc(r.pos || p.position || '') + '</small></span></div>'; }).join('') + '</div>';
+    return '<div class="sz-bench"><em>SUBSTITUTES</em><div>' + s.map(function (r) { var p = pm[r.player_id] || {};
+      return '<div class="bn">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : '<b>' + esc(r.shirt_no || p.jersey || '–') + '</b>') + '<span>' + esc((p.name || '').split(' ').slice(-1)[0]) + '</span><small>' + esc(r.shirt_no || p.jersey || '') + (r.pos || p.position ? ' · ' + esc(r.pos || p.position) : '') + '</small></div>'; }).join('') + '</div></div>';
   };
+  /* cricket: one single squad list (XI + extras together) like a broadcast squad graphic */
+  var ckIcon = function (r, p) {
+    var role = String(r.cricket_role || p.cricket_role || '').toLowerCase();
+    if (r.is_wk || /wk|keeper/.test(role)) return '<i class="ri" title="Wicket-keeper">🧤</i>';
+    if (/all/.test(role)) return '<i class="ri" title="All-rounder">🏏🔴</i>';
+    if (/bowl/.test(role)) return '<i class="ri" title="Bowler">🔴</i>';
+    return '<i class="ri" title="Batter">🏏</i>';
+  };
+  var shortNm = function (n) { n = String(n || '').trim().split(/\s+/); if (n.length < 2) return n.join(' '); return n[0][0] + ' ' + n.slice(1).join(' '); };
   SZ.cricketCards = function (rows, players) {
     var pm = {}; players.forEach(function (p) { pm[p.id] = p; });
-    return '<div class="sz-subs">' + rows.slice().sort(function (a, b) { return (a.batting_order || 99) - (b.batting_order || 99); }).map(function (r) {
-      var p = pm[r.player_id] || {}; return '<div class="sz-pc">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : '<b>' + esc(r.shirt_no || p.jersey || r.batting_order || '–') + '</b>') + '<span>' + esc(p.name || '') + (r.is_captain ? ' <em>C</em>' : '') + (r.is_vc ? ' <em>VC</em>' : '') + (r.is_wk ? ' <em>WK</em>' : '') + '<small>' + esc(r.cricket_role || p.cricket_role || '') + '</small></span></div>'; }).join('') + '</div>';
+    var srt = rows.slice().sort(function (a, b) { return (b.is_starter ? 1 : 0) - (a.is_starter ? 1 : 0) || (a.batting_order || 99) - (b.batting_order || 99); });
+    var cap = srt.filter(function (r) { return r.is_captain; })[0];
+    return '<div class="sz-sq">' + srt.map(function (r) {
+      var p = pm[r.player_id] || {}, tag = r.is_captain ? '<u>C</u>' : (r.is_vc ? '<u>VC</u>' : '');
+      return '<div class="sq-p' + (r.is_starter ? '' : ' ex') + (r.is_captain ? ' cap' : '') + '">' + ckIcon(r, p) + tag +
+        '<div class="ph">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : '<b>' + esc(r.shirt_no || p.jersey || r.batting_order || '') + '</b>') + '</div>' +
+        '<span>' + esc(shortNm(p.name)) + '</span>' + (r.is_starter ? '' : '<small>12th / Bench</small>') + '</div>'; }).join('') + '</div>' +
+      '<p class="sz-sqk"><span>🏏 Batter</span><span>🧤 Keeper</span><span>🔴 Bowler</span><span><u>C</u> Captain</span></p>';
   };
   var empty = function (t) { return '<div class="sz-empty small">' + t + '</div>'; };
   var sec = function (id, title, body, extra) { return '<section class="sz-sec" id="s-' + id + '"><div class="sz-sh"><h2>' + title + '</h2>' + (extra || '') + '</div>' + body + '</section>'; };
@@ -95,8 +112,8 @@
             '<div class="sz-hero-v"><span>⚽</span><span>🏏</span></div><div class="sz-hero-st">' + (act.length ? '<b>' + act.length + '</b> active tournament' + (act.length > 1 ? 's' : '') : 'কোনো সক্রিয় টুর্নামেন্ট নেই') + (live.length ? ' · <b class="lv">' + live.length + ' LIVE</b>' : '') + '</div><a class="sz-btn pri" href="#/tournaments">View Tournaments</a></div></section>';
           if (feat) {
             var ck = (SZ.tour(feat.tournament_id) || {}).sport === 'cricket';
-            h += '<section class="sz-sec"><div class="sz-sh"><h2><i class="sz-dot"></i>LIVE NOW</h2></div><a class="sz-feat" href="#/m/' + feat.id + '"><div class="sz-feat-t">' + esc((SZ.tour(feat.tournament_id) || {}).name || '') + ' · ' + (SZ.STAGE[feat.stage] || '') + '</div>' +
-              '<div class="sz-feat-b"><div>' + SZ.logo(feat.home_team_id, 'xl') + '<b>' + esc(SZ.tname(feat.home_team_id)) + '</b></div><div class="sz-feat-s">' + (ck ? SZ.cricketLine(feat, inn) : '<span class="sz-num xl">' + feat.home_score + ' - ' + feat.away_score + '</span>') + '</div><div>' + SZ.logo(feat.away_team_id, 'xl') + '<b>' + esc(SZ.tname(feat.away_team_id)) + '</b></div></div>' +
+            h += '<section class="sz-sec"><div class="sz-sh"><h2><i class="sz-dot"></i>LIVE NOW</h2></div><a class="sz-feat ' + (ck ? 'ck' : 'fb') + '" href="#/m/' + feat.id + '"><div class="sz-feat-t">' + esc((SZ.tour(feat.tournament_id) || {}).name || '') + ' · ' + (SZ.STAGE[feat.stage] || '') + '</div>' +
+              '<div class="sz-feat-b"><div>' + SZ.logo(feat.home_team_id, 'xl') + '<b>' + esc(SZ.tname(feat.home_team_id, 1)) + '</b><small>' + esc(SZ.tname(feat.home_team_id)) + '</small></div><div class="sz-feat-s">' + (ck ? SZ.cricketLine(feat, inn) : '<span class="sz-num xl">' + feat.home_score + ' - ' + feat.away_score + '</span>') + '</div><div>' + SZ.logo(feat.away_team_id, 'xl') + '<b>' + esc(SZ.tname(feat.away_team_id, 1)) + '</b><small>' + esc(SZ.tname(feat.away_team_id)) + '</small></div></div>' +
               '<div class="sz-feat-f"><span>' + (ck ? SZ.period(feat) : '<b data-clock="' + feat.id + '">' + SZ.clockTxt(feat) + '</b> | ' + SZ.period(feat)) + '</span>' + (latestEvent(feat.id, evs) ? '<span>Latest: ' + latestEvent(feat.id, evs) + '</span>' : '') + '</div><span class="sz-btn pri">VIEW LIVE MATCH</span></a>' +
               (live.length > 1 ? '<div class="sz-grid sm">' + live.filter(function (l) { return l.id !== feat.id; }).map(function (l) { return SZ.matchCard(l, inn); }).join('') + '</div>' : '') + '</section>';
           }

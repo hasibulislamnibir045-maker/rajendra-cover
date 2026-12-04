@@ -174,14 +174,49 @@
         return Promise.all([SZ.sb.from('match_events').select('*').eq('match_id', id).order('seq').then(SZ.ok), SZ.innings([id]), SZ.sb.from('cricket_ball_events').select('*').eq('match_id', id).order('seq').then(SZ.ok),
           SZ.sb.from('match_lineups').select('*').eq('match_id', id).then(SZ.ok), SZ.sb.from('match_team_setup').select('*').eq('match_id', id).then(SZ.ok),
           SZ.sb.from('sports_players').select('*').in('team_id', [m.home_team_id, m.away_team_id].filter(Boolean)).then(SZ.ok), SZ.sb.from('match_reports').select('*').eq('match_id', id).then(SZ.ok)]).then(function (x) {
-          if (!cur()) return; cache = { m: m, t: t, ev: x[0], inn: x[1], balls: x[2], lu: x[3], setup: x[4], pl: x[5], rep: x[6][0] }; window.__szMatches = {}; window.__szMatches[m.id] = m; draw();
+          if (!cur()) return; var prevS = window.__szSeen && window.__szSeen.id === id ? window.__szSeen : null, nowS = { id: id, set: {} }, fresh = [], pm0 = {}; x[5].forEach(function (p) { pm0[p.id] = p; });
+          x[0].concat(x[2]).forEach(function (e) { if (e.voided) return; nowS.set[e.id] = 1; if (prevS && !prevS.set[e.id]) fresh.push(e); });
+          window.__szSeen = nowS; var oldTxt = (SZ.$('.sz-board .sz-bsc') || {}).textContent;
+          cache = { m: m, t: t, ev: x[0], inn: x[1], balls: x[2], lu: x[3], setup: x[4], pl: x[5], rep: x[6][0] }; window.__szMatches = {}; window.__szMatches[m.id] = m; draw();
+          if (fresh.length && window.SZFX && SZ.isLive(m)) {
+            var bd = SZ.$('.sz-board'), add = 0; fresh.sort(function (a, b) { return a.seq - b.seq; }).slice(-3).forEach(function (e) {
+              var isBall = e.over_no != null, kind = isBall ? SZFX.ballKind(e) : SZFX.eventKind(e); if (isBall) add += (e.runs_bat || 0) + (e.extra_runs || 0);
+              var who = (pm0[isBall ? e.striker_id : e.player_id] || {}).name; if (kind) SZFX.play(bd, kind, { who: who });
+            });
+            var sc = SZ.$$('.sz-board .sz-bsc .sz-num, .sz-board .sz-bsc .sz-cl'); if (sc.length && (SZ.$('.sz-board .sz-bsc') || {}).textContent !== oldTxt) SZFX.pop(sc[sc.length - 1], add ? '+' + add : '');
+          }
         });
       });
     };
+
+    /* current striker / bowler / this-over chips (cricket) and latest incident (football) */
+    function curSit() {
+      var inn = cache.inn, ci = inn[inn.length - 1]; if (!ci) return null;
+      var bb = (cache.balls || []).filter(function (b) { return b.innings_id === ci.id && !b.voided; }).sort(function (a, b) { return a.seq - b.seq; }), last = bb[bb.length - 1];
+      var st = SZ.ck.stats(ci, bb, cache.pl); if (!last) return { ci: ci, bat: [], bowl: null, chips: [], st: st };
+      var outIds = {}; st.bat.forEach(function (b) { if (b.out) outIds[b.id] = 1; });
+      var bat = [last.striker_id, last.non_striker_id].filter(function (id) { return id && !outIds[id]; });
+      return { ci: ci, st: st, bat: bat, striker: outIds[last.striker_id] ? null : last.striker_id, bowl: last.bowler_id, chips: bb.filter(function (b) { return b.over_no === last.over_no; }) };
+    }
+    var shortN = function (n) { n = String(n || '').trim().split(/\s+/); return n.length < 2 ? n.join(' ') : n[0][0] + ' ' + n.slice(1).join(' '); };
+    var chipHtml = function (b) { var c = SZ.ck.chip(b); return '<i class="b' + (c === 'W' ? ' w' : (c === '4' ? ' f4' : c === '6' ? ' s6' : /^(Wd|Nb|B\d|LB)/.test(c) ? ' ex' : c === '0' ? ' dot' : '')) + '">' + c + '</i>'; };
+    function situation(m, fb) {
+      if (!SZ.isLive(m)) return '';
+      var pm = {}; cache.pl.forEach(function (p) { pm[p.id] = p; });
+      if (fb) {
+        var ev = (cache.ev || []).filter(function (e) { return !e.voided && ['goal', 'pen_goal', 'own_goal', 'yellow', 'red', 'sub'].indexOf(e.type) >= 0; }).slice(-3).reverse(), ic = { goal: '⚽', pen_goal: '⚽', own_goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' };
+        return ev.length ? '<div class="sz-sit fb">' + ev.map(function (e) { var p = pm[e.player_id]; return '<span>' + (ic[e.type] || '') + ' <b>' + (e.minute || 0) + '′</b> ' + esc(p ? p.name.split(' ').slice(-1)[0] : '') + ' <small>' + esc(SZ.tname(e.team_id, 1)) + '</small></span>'; }).join('') + '</div>' : '';
+      }
+      var c = curSit(); if (!c || !c.ci || c.ci.status !== 'live') return '';
+      var row = function (id) { var b = c.st.bat.filter(function (x) { return x.id === id; })[0] || { r: 0, b: 0 }; return '<span>' + (id === c.striker ? '🏏' : '<i class="ns"></i>') + ' ' + esc(shortN((pm[id] || {}).name)) + ' <b>' + b.r + (id === c.striker ? '*' : '') + '</b> <small>(' + b.b + ')</small></span>'; };
+      var bw = c.bowl && c.st.bowl.filter(function (x) { return x.id === c.bowl; })[0];
+      return '<div class="sz-sit ck"><div class="sd"><div>' + c.bat.map(row).join('') + '</div><div class="r">' + (bw ? '<span>🔴 ' + esc(shortN((pm[c.bowl] || {}).name)) + ' <b>' + bw.w + '/' + bw.r + '</b> <small>(' + SZ.overs(bw.lb) + ')</small></span>' : '') + '</div></div>' +
+        (c.chips.length ? '<div class="ov"><em>This over</em><span class="ch">' + c.chips.map(chipHtml).join('') + '</span></div>' : '') + '</div>';
+    }
     function draw() {
       var m = cache.m, t = cache.t, fb = t.sport === 'football', live = SZ.isLive(m);
-      var head = '<a class="sz-back" href="#/t/' + esc(t.slug || '') + '">‹ ' + esc(t.name || 'Tournament') + '</a><section class="sz-board' + (live ? ' live' : '') + '"><div class="sz-board-t">' + (SZ.STAGE[m.stage] || '') + (m.scheduled_at ? ' · ' + SZ.fmtDT(m.scheduled_at) : '') + (m.venue ? ' · ' + esc(m.venue) : '') + ' ' + SZ.badge(m) + '</div><div class="sz-board-b">';
-      var side = function (tid) { return '<div class="sz-bs">' + SZ.logo(tid, 'xl') + '<b>' + esc(SZ.tname(tid)) + '</b></div>'; };
+      var head = '<a class="sz-back" href="#/t/' + esc(t.slug || '') + '">‹ ' + esc(t.name || 'Tournament') + '</a><section class="sz-board ' + (fb ? 'fb' : 'ck') + (live ? ' live' : '') + '"><div class="sz-board-t">' + (SZ.STAGE[m.stage] || '') + (m.scheduled_at ? ' · ' + SZ.fmtDT(m.scheduled_at) : '') + (m.venue ? ' · ' + esc(m.venue) : '') + ' ' + SZ.badge(m) + '</div><div class="sz-board-b">';
+      var side = function (tid) { return '<div class="sz-bs">' + SZ.logo(tid, 'xl') + '<b>' + esc(SZ.tname(tid, 1)) + '</b><small>' + esc(SZ.tname(tid)) + '</small></div>'; };
       if (fb) {
         var s = m.state || {}, pen = (s.pen_home || s.pen_away || m.status === 'pens') ? '<small>Pens ' + (s.pen_home || 0) + ' - ' + (s.pen_away || 0) + '</small>' : '';
         head += side(m.home_team_id) + '<div class="sz-bsc"><span class="sz-num xl">' + (m.status === 'scheduled' ? 'vs' : m.home_score + ' - ' + m.away_score) + '</span>' + pen + '<div class="sz-bst">' + (m.status === 'live' ? '<b data-clock="' + m.id + '">' + SZ.clockTxt(m) + '</b> | ' : '') + SZ.period(m) + '</div></div>' + side(m.away_team_id);
@@ -193,7 +228,7 @@
       var extra = '';
       if (m.status === 'finished') extra = '<div class="sz-result">' + SZ.resultText(m, t) + (m.motm_player_id ? ' · Player of the Match: <b>' + esc((cache.pl.filter(function (p) { return p.id === m.motm_player_id; })[0] || {}).name || '') + '</b>' : '') + '</div>';
       else if (!fb && cache.inn.length) { var ci = cache.inn[cache.inn.length - 1], sm = SZ.ck.summary(ci, true); var rr = SZ.rr(ci.runs, ci.legal_balls); extra = '<div class="sz-result live">CRR ' + rr + (ci.target ? ' · Target ' + ci.target + (ci.status === 'live' ? ' · RRR ' + ((ci.max_overs * 6 - ci.legal_balls) > 0 ? ((ci.target - ci.runs) * 6 / (ci.max_overs * 6 - ci.legal_balls)).toFixed(2) : '–') : '') : '') + (sm ? '<br>' + sm : '') + '</div>'; }
-      head += extra + '</section>';
+      head += extra + situation(m, fb) + '</section>';
       var tabs = fb ? [['timeline', 'Timeline'], ['lineup', 'Line-up'], ['stats', 'Stats']] : [['score', 'Scorecard'], ['balls', 'Ball by Ball'], ['lineup', 'Playing XI']];
       if (!tabs.some(function (z) { return z[0] === tab; })) tab = tabs[0][0];
       var h = head + '<div class="sz-tabs" id="mtabs">' + tabs.map(function (z) { return '<button data-t="' + z[0] + '" class="' + (tab === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div><div class="sz-tabc">' + body() + '</div>';
@@ -235,16 +270,16 @@
         bb.forEach(function (b) { (ovs[b.over_no] = ovs[b.over_no] || []).push(b); });
         return '<p class="sz-muted">' + esc(SZ.tname(cur.batting_team_id)) + ' — Innings ' + cur.innings_no + '</p><div class="sz-legend"><span><i style="background:#f4f4f1;border:1px solid #ccc"></i>Dot</span><span><i style="background:#2f7fe6"></i>Four</span><span><i style="background:#7b3fe4"></i>Six</span><span><i style="background:var(--r)"></i>Wicket</span><span><i style="background:#fff0d6;border:1px solid var(--o)"></i>Wd/Nb/Bye</span></div>' + (Object.keys(ovs).length ? Object.keys(ovs).sort(function (a, b) { return b - a; }).map(function (o) { var r = ovs[o].reduce(function (a, b) { return a + b.runs_bat + b.extra_runs; }, 0); return '<div class="sz-ov"><b>Over ' + (+o + 1) + '</b><span class="ch">' + ovs[o].map(function (b) { var c = SZ.ck.chip(b); return '<i class="b' + (c === 'W' ? ' w' : (c === '4' ? ' f4' : c === '6' ? ' s6' : /^(Wd|Nb|B\d|LB)/.test(c) ? ' ex' : c === '0' ? ' dot' : '')) + '">' + c + '</i>'; }).join('') + '</span><em>' + r + ' runs</em></div>'; }).join('') : empty('এখনো কোনো বল হয়নি।'));
       }
-      var pmm = cache.pl;
+      var pmm = cache.pl, cs = SZ.isLive(m) ? curSit() : null;
       return cache.inn.map(function (i) {
         var st = SZ.ck.stats(i, cache.balls.filter(function (b) { return b.innings_id === i.id; }), pmm), ex = i.extras || {}, pm = {}; pmm.forEach(function (p) { pm[p.id] = p; });
         var nm = function (id) { return esc((pm[id] || {}).name || '—'); };
         var lineup = cache.lu.filter(function (q) { return q.team_id === i.batting_team_id; }), batted = {}; st.bat.forEach(function (b) { batted[b.id] = 1; });
         var dnb = lineup.filter(function (q) { return !batted[q.player_id]; }).map(function (q) { return nm(q.player_id); });
         return '<div class="sz-inn"><h3>' + esc(SZ.tname(i.batting_team_id)) + (i.is_super_over ? ' (Super Over)' : '') + ' <span>' + i.runs + '/' + i.wickets + ' <small>(' + SZ.overs(i.legal_balls) + ' ov)</small></span></h3>' +
-          table(['Batter', 'R', 'B', '4s', '6s', 'SR'], st.bat.map(function (b) { return '<tr><td class="tm">' + nm(b.id) + '<small>' + (b.out || (i.status === 'live' ? 'batting' : 'not out')) + '</small></td><td class="n pts">' + b.r + '</td><td class="n">' + b.b + '</td><td class="n">' + b.f + '</td><td class="n">' + b.s + '</td><td class="n">' + (b.b ? (b.r * 100 / b.b).toFixed(1) : '0.0') + '</td></tr>'; })) +
+          table(['Batter', 'R', 'B', '4s', '6s', 'SR'], st.bat.map(function (b) { return '<tr><td class="tm">' + nm(b.id) + (i.status === 'live' && cs && cs.striker === b.id && i.id === cs.ci.id ? ' 🏏' : '') + '<small>' + (b.out || (i.status === 'live' ? 'batting' : 'not out')) + '</small></td><td class="n pts">' + b.r + '</td><td class="n">' + b.b + '</td><td class="n">' + b.f + '</td><td class="n">' + b.s + '</td><td class="n">' + (b.b ? (b.r * 100 / b.b).toFixed(1) : '0.0') + '</td></tr>'; })) +
           '<p class="sz-ex"><b>Extras</b> ' + (ex.wd + ex.nb + ex.b + ex.lb) + ' <small>(wd ' + ex.wd + ', nb ' + ex.nb + ', b ' + ex.b + ', lb ' + ex.lb + ')</small>' + (dnb.length ? '<br><b>Did not bat</b> ' + dnb.join(', ') : '') + '</p>' +
-          table(['Bowler', 'O', 'M', 'R', 'W', 'Econ'], st.bowl.map(function (b) { return '<tr><td class="tm">' + nm(b.id) + '</td><td class="n">' + SZ.overs(b.lb) + '</td><td class="n">' + b.m + '</td><td class="n">' + b.r + '</td><td class="n pts">' + b.w + '</td><td class="n">' + SZ.rr(b.r, b.lb) + '</td></tr>'; })) +
+          table(['Bowler', 'O', 'M', 'R', 'W', 'Econ'], st.bowl.map(function (b) { return '<tr><td class="tm">' + nm(b.id) + (i.status === 'live' && cs && cs.bowl === b.id && i.id === cs.ci.id ? ' 🔴' : '') + '</td><td class="n">' + SZ.overs(b.lb) + '</td><td class="n">' + b.m + '</td><td class="n">' + b.r + '</td><td class="n pts">' + b.w + '</td><td class="n">' + SZ.rr(b.r, b.lb) + '</td></tr>'; })) +
           (st.fow.length ? '<p class="sz-ex"><b>Fall of wickets</b> ' + st.fow.map(function (f) { return f.runs + '-' + f.n + ' (' + esc(f.who) + ', ' + f.over + ' ov)'; }).join(', ') + '</p>' : '') + '</div>';
       }).join('');
     }

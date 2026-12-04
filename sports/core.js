@@ -41,7 +41,7 @@
   SZ.logo = function (id, cls) {
     var t = SZ.team(id), c = cls || '';
     if (t.logo_url) return '<img class="sz-logo ' + c + '" alt="" src="' + SZ.esc(t.logo_url) + '" loading="lazy">';
-    return '<span class="sz-logo sz-init ' + c + '" style="background:' + SZ.esc(t.color || '#063B3B') + '">' + SZ.esc((t.short_name || t.name || '?').slice(0, 3).toUpperCase()) + '</span>';
+    return '<span class="sz-logo sz-init ' + c + '" style="background:' + SZ.esc(t.color || '#063B3B') + '">' + SZ.esc((t.short_name || t.name || '?').slice(0, /mini/.test(c) ? 1 : 3).toUpperCase()) + '</span>';
   };
   SZ.tname = function (id, short) { var t = SZ.team(id); return short ? (t.short_name || t.name) : t.name; };
 
@@ -84,11 +84,11 @@
     var mid = m.status === 'scheduled' ? '<span class="sz-vs">vs</span>' : '';
     var foot = m.status === 'scheduled' ? SZ.fmtDT(m.scheduled_at) + (m.venue ? ' · ' + SZ.esc(m.venue) : '') :
       (m.status === 'finished' ? SZ.resultText(m, t) : (ck ? SZ.period(m) : (m.status === 'live' ? '<span data-clock="' + m.id + '">' + SZ.clockTxt(m) + '</span> · ' : '') + SZ.period(m)));
-    return '<a class="sz-mc' + (live ? ' is-live' : '') + (opt.cls ? ' ' + opt.cls : '') + '" href="#/m/' + m.id + '" data-mid="' + m.id + '">' +
+    return '<a class="sz-mc ' + (ck ? 'ck' : 'fb') + (live ? ' is-live' : '') + (opt.cls ? ' ' + opt.cls : '') + '" href="#/m/' + m.id + '" data-mid="' + m.id + '">' +
       '<div class="sz-mc-h"><span>' + SZ.esc(t.name || '') + ' · ' + (SZ.STAGE[m.stage] || '') + '</span>' + SZ.badge(m) + '</div>' +
-      '<div class="sz-mc-b"><div class="sz-side">' + SZ.logo(m.home_team_id) + '<span>' + SZ.esc(h.short_name || h.name) + '</span></div>' +
+      '<div class="sz-mc-b"><div class="sz-side">' + SZ.logo(m.home_team_id, 'mini') + '<span>' + SZ.esc(h.short_name || h.name) + '</span></div>' +
       '<div class="sz-sc">' + side(m.home_team_id, m.home_score) + mid + (m.status === 'scheduled' ? '' : '<i>-</i>') + side(m.away_team_id, m.away_score) + '</div>' +
-      '<div class="sz-side r">' + SZ.logo(m.away_team_id) + '<span>' + SZ.esc(a.short_name || a.name) + '</span></div></div>' +
+      '<div class="sz-side r">' + SZ.logo(m.away_team_id, 'mini') + '<span>' + SZ.esc(a.short_name || a.name) + '</span></div></div>' +
       '<div class="sz-mc-f">' + foot + '</div></a>';
   };
   SZ.resultText = function (m, t) {
