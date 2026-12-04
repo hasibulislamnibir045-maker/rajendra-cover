@@ -111,7 +111,8 @@
   };
   SZ.hasRole = function () { var r = SZ.roles; return !!(r && !r.error && (r.main || r.site_admin || (r.tournaments || []).length || (r.setup || []).length || (r.scorer || []).length)); };
   SZ.paintNav = function () {
-    var a = SZ.$('#nav-login'); if (!a) return;
+    var a = SZ.$('#nav-login'); if (!a) return; var tl = SZ.$('#top-login');
+    if (tl) { tl.textContent = SZ.user ? (SZ.hasRole() ? 'Dashboard' : 'Account') : 'Login'; tl.setAttribute('href', SZ.user && SZ.hasRole() ? '#/admin' : '#/login'); }
     if (SZ.user) { a.textContent = SZ.hasRole() ? 'Dashboard' : 'Account'; a.setAttribute('href', SZ.hasRole() ? '#/admin' : '#/login'); }
     else { a.textContent = 'Login'; a.setAttribute('href', '#/login'); }
   };
