@@ -64,14 +64,24 @@
     var ko = ms.filter(function (m) { return ['r32', 'r16', 'qf', 'sf', 'final', 'third'].indexOf(m.stage) >= 0; });
     if (!ko.length) return empty('নক-আউট ব্র্যাকেট এখনো তৈরি হয়নি।');
     var rounds = {}; ko.forEach(function (m) { if (m.stage !== 'third') (rounds[m.round_no] = rounds[m.round_no] || []).push(m); });
+    var keys = Object.keys(rounds).sort(function (a, b) { return a - b; }), ck = ((SZ.tour(ko[0].tournament_id) || {}).sport === 'cricket');
     var row = function (m, tid, sc) {
-      var out = m.status === 'finished' && m.winner_team_id && m.winner_team_id !== tid, win = m.winner_team_id && m.winner_team_id === tid;
-      return '<div class="br-t' + (win ? ' w' : '') + (out ? ' l' : '') + '">' + (tid ? SZ.logo(tid, 'xs') + '<span>' + esc(SZ.tname(tid)) + '</span>' : '<span class="tbd">' + (m.status === 'finished' ? 'BYE' : 'TBD') + '</span>') + '<b>' + (m.status === 'scheduled' ? '' : sc) + '</b></div>';
+      var done = m.status === 'finished', win = done && m.winner_team_id && m.winner_team_id === tid, out = done && m.winner_team_id && m.winner_team_id !== tid;
+      var name = tid ? SZ.logo(tid, 'xs') + '<span>' + esc(SZ.tname(tid, 1)) + '</span>' : '<span class="tbd">TBD</span>';
+      return '<div class="br-t' + (win ? ' w' : '') + (out ? ' l' : '') + '">' + name + '<b>' + (m.status === 'scheduled' || !tid ? '' : (win ? '<em>✓</em>' : '') + sc) + '</b></div>';
     };
-    return '<div class="sz-br">' + Object.keys(rounds).sort(function (a, b) { return a - b; }).map(function (r) {
-      var l = rounds[r].sort(function (a, b) { return a.slot_no - b.slot_no; });
-      return '<div class="br-c"><h5>' + SZ.STAGE[l[0].stage] + '</h5>' + l.map(function (m) { return '<a class="br-m" href="#/m/' + m.id + '">' + row(m, m.home_team_id, m.home_score) + row(m, m.away_team_id, m.away_score) + '</a>'; }).join('') + '</div>';
-    }).join('') + '</div>' + ko.filter(function (m) { return m.stage === 'third'; }).map(function (m) { return '<h5 class="sz-h4">Third Place</h5>' + SZ.matchCard(m); }).join('');
+    var cell = function (m, i, last, first) {
+      var live = SZ.isLive(m), sc = function (tid, g) { return ck ? '' : g; }, inf = live ? '<span class="br-live">● LIVE</span>' : (m.status === 'scheduled' && m.scheduled_at ? '<span>' + SZ.fmtDT(m.scheduled_at) + '</span>' : '');
+      var hs = m.home_score, as = m.away_score; if (ck) { hs = ''; as = ''; }
+      return '<div class="br-cell' + (last ? '' : ' o ' + (i % 2 ? 'p2' : 'p1')) + (first ? '' : ' in') + '"><a class="br-m' + (live ? ' lv' : '') + '" href="#/m/' + m.id + '">' + row(m, m.home_team_id, hs) + row(m, m.away_team_id, as) + (inf ? '<div class="br-i">' + inf + '</div>' : '') + '</a></div>';
+    };
+    var fin = rounds[keys[keys.length - 1]][0], champ = fin && fin.status === 'finished' && fin.winner_team_id;
+    var cols = keys.map(function (r, ri) {
+      var l = rounds[r].sort(function (a, b) { return a.slot_no - b.slot_no; }), last = ri === keys.length - 1;
+      return '<div class="br-c' + (last ? ' fin' : '') + '"><h5>' + (last ? '🏆 ' : '') + SZ.STAGE[l[0].stage] + '</h5><div class="br-col">' + l.map(function (m, i) { return cell(m, i, last, ri === 0); }).join('') + '</div></div>';
+    }).join('');
+    var third = ko.filter(function (m) { return m.stage === 'third'; }).map(function (m) { return '<h5 class="sz-h4">Third Place</h5>' + SZ.matchCard(m); }).join('');
+    return '<div class="sz-br-w"><div class="sz-br">' + cols + '</div><div class="sz-br-hint">← স্ক্রল করুন →</div></div>' + (champ ? '<div class="sz-champ" style="margin-top:12px"><span>🏆</span><div>' + SZ.logo(champ, 'lg') + '</div><div><small>CHAMPION</small><b>' + esc(SZ.tname(champ)) + '</b></div></div>' : '') + third;
   };
 
   /* ================= TOURNAMENT PAGE ================= */
