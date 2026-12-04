@@ -93,7 +93,7 @@
     var today = window.stuRt(ds(td)).filter(function (r) { return r.k === 'class'; }).length, soon = exams(30), nx = soon[0];
     var chips = [pf.dep, pf.prog, pf.ses].filter(Boolean).map(function (c) { return '<em>' + esc(c) + '</em>'; }).join('');
     h += '<div class="pf-hero"><label class="pf-ava" title="ছবি বদলান">' + (ava ? '<img alt="" src="' + esc(ava) + '">' : '<b>' + esc(ini(pf.n || me.n)) + '</b>') +
-      '<span class="pf-cam">' + ic('camera') + '</span><input type="file" accept="image/*" onchange="    ava: function (inp) {       var f = inp.files && inp.files[0];       if (!f) return;        var im = new Image();       var u = URL.createObjectURL(f);        im.onload = function () {         var c = document.createElement('canvas');         var z = 200;         c.width = c.height = z;          var ctx = c.getContext('2d');         ctx.fillStyle = '#fff';         ctx.fillRect(0, 0, z, z);          // পুরো ছবি রাখে—মাঝখান থেকে crop করে না         var scale = Math.min(z / im.width, z / im.height);         var w = im.width * scale;         var h = im.height * scale;         ctx.drawImage(im, (z - w) / 2, (z - h) / 2, w, h);          URL.revokeObjectURL(u);         try { sv('rsh_ava', c.toDataURL('image/jpeg', 0.82)); } catch (e) {}         label();         draw();       };        im.src = u;     },(this)" hidden></label>' +
+      '<span class="pf-cam">' + ic('camera') + '</span><input type="file" accept="image/*" onchange="STU.ava(this)" hidden></label>' +
       '<h3>' + esc(pf.n || me.n) + '</h3><p>' + esc(me.email) + '</p>' +
       '<div class="pf-chips"><em class="ok">✔ ভেরিফাইড</em>' + (chips || '<em>Govt. Rajendra College</em>') + '</div></div>';
     h += '<div class="pf-stats"><div><b>' + bn(today) + '</b><small>আজকের ক্লাস</small></div><div><b>' + (nx ? (nx.i ? bn(nx.i) + ' দিন' : 'আজ') : '—') + '</b><small>' + (nx ? 'পরের পরীক্ষা' : 'পরীক্ষা নেই') + '</small></div><div><b>' + bn(DAT.nt.length) + '</b><small>নোটিশ</small></div></div>';
@@ -146,8 +146,8 @@
       var f = inp.files && inp.files[0]; if (!f) return;
       var im = new Image(), u = URL.createObjectURL(f);
       im.onload = function () {
-        var c = document.createElement('canvas'), z = 200, m = Math.min(im.width, im.height); c.width = c.height = z;
-        c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z);
+        var c = document.createElement('canvas'), z = 240, k = Math.min(z / im.width, z / im.height), w = im.width * k, hh = im.height * k, x = c.getContext('2d'); c.width = c.height = z;
+        x.fillStyle = '#fff'; x.fillRect(0, 0, z, z); x.drawImage(im, (z - w) / 2, (z - hh) / 2, w, hh);
         URL.revokeObjectURL(u); try { sv('rsh_ava', c.toDataURL('image/jpeg', .82)); } catch (e) {} label(); draw();
       };
       im.src = u;
