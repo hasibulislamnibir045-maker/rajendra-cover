@@ -37,7 +37,7 @@
   var ovs = function (n) { return Math.floor(n / 6) + '.' + (n % 6); };
   var clk = function (m) { return Math.floor(((m.clock_sec || 0) + (m.clock_at ? (Date.now() - new Date(m.clock_at)) / 1000 : 0)) / 60); };
   var inn = function (m) { var a = INN.filter(function (x) { return x.match_id === m.id; }); return { all: a, live: a.filter(function (x) { return x.status === 'live'; })[0] || a[a.length - 1] }; };
-  function fx() { if (window.SZFX || window.__szfxLoading) return; window.__szfxLoading = 1; var s = document.createElement('script'); s.src = (inSZ ? '' : 'sports/') + 'fx.js?v=1'; document.head.appendChild(s); }
+  function fx() { if (window.SZFX || window.__szfxLoading) return; window.__szfxLoading = 1; var s = document.createElement('script'); s.src = (inSZ ? '' : 'sports/') + 'fx.js?v=4'; document.head.appendChild(s); }
   function place() {
     if (!pill || !pos) return; var w = pill.offsetWidth || 180, hh = pill.offsetHeight || 60;
     var x = Math.max(4, Math.min(window.innerWidth - w - 4, pos.x)), y = Math.max(4, Math.min(window.innerHeight - hh - 4, pos.y));
@@ -73,7 +73,7 @@
     var p = parts(m); if (!pill) { pill = document.createElement('div'); pill.className = 'szw-pill'; pill.setAttribute('role', 'button'); document.body.appendChild(pill); place(); wire(pill); }
     var prev = last[m.id], h = '<em class="' + (m.status === 'ht' || m.status === 'innings_break' ? 'ht' : m.status === 'pens' ? 'pn' : '') + '">' + p.badge + (MS.length > 1 ? ' · ' + MS.length : '') + '</em><div class="szw-r">' + logo(p.a) + '<b><i>' + shn(p.a) + '</i> ' + p.main + ' <i>' + shn(p.b) + '</i></b>' + logo(p.b) + '</div><div class="szw-c">' + p.cap + '</div>';
     pill.innerHTML = h + '<b class="szw-cx" title="Close">✕</b>';
-    if (prev && prev !== p.key) { fx(); var b = pill.querySelector('b'), d = 0; try { var a = prev.split(/[\/-]/).map(Number), c = p.key.split(/[\/-]/).map(Number); d = p.ck ? (c[0] - a[0]) : 0; var wk = p.ck && c[1] > a[1]; var go = !p.ck; setTimeout(function () { if (window.SZFX) { SZFX.pop(b, d > 0 ? '+' + d : ''); if (wk) SZFX.play(pill, 'wicket'); else if (d === 4) SZFX.play(pill, 'four'); else if (d === 6) SZFX.play(pill, 'six'); else if (go) SZFX.play(pill, 'goal'); } }, 400); } catch (e) {} }
+    if (prev && prev !== p.key) { fx(); var b = pill.querySelector('b'), d = 0; try { var a = prev.split(/[\/-]/).map(Number), c = p.key.split(/[\/-]/).map(Number); d = p.ck ? (c[0] - a[0]) : 0; var wk = p.ck && c[1] > a[1]; var go = !p.ck; setTimeout(function () { if (window.SZFX) { SZFX.pop(b, d > 0 ? '+' + d : ''); } }, 400); } catch (e) {} }
     last[m.id] = p.key; cur = m;
   }
   function openCard() { if (!cur) return; open = true; drawCard(); }
@@ -137,13 +137,31 @@
     var m = (pick && live.filter(function (x) { return x.id === pick; })[0]) || (S && S.featured_match && live.filter(function (x) { return x.id === S.featured_match; })[0]) || (cur && live.filter(function (x) { return x.id === cur.id; })[0]) || live[0];
     MS = live; drawPill(m); if (open) drawCard();
   }
+  var SEEN = null;
+  function watch(ids) {
+    if (!ids.length || document.hidden) return; SEEN = SEEN || { b: {} };
+    ids.forEach(function (id) {
+      var first = !SEEN.b[id]; SEEN.b[id] = 1; var ck = (TO[(ALL.filter(function (m) { return m.id === id; })[0] || {}).tournament_id] || {}).sport === 'cricket';
+      var q = ck ? sb.from('cricket_ball_events').select('id,seq,striker_id,runs_bat,extra_type,extra_runs,wicket_type,voided').eq('match_id', id).order('seq', { ascending: false }).limit(4) : sb.from('match_events').select('id,seq,type,player_id,voided').eq('match_id', id).order('seq', { ascending: false }).limit(4);
+      q.then(function (r) {
+        var fresh = (r.data || []).filter(function (e) { var n = !SEEN[e.id]; SEEN[e.id] = 1; return n && !e.voided; }).reverse(); if (first || !fresh.length) return;
+        if (inSZ && /^#\/(score|setup|admin|login)/.test(location.hash)) return; fx();
+        var pids = fresh.map(function (e) { return ck ? e.striker_id : e.player_id; }).filter(Boolean);
+        (pids.length ? sb.from('sports_players').select('id,name').in('id', pids) : Promise.resolve({ data: [] })).then(function (pr) {
+          var nm = {}; (pr.data || []).forEach(function (x) { nm[x.id] = x.name; });
+          var go = function () { if (!window.SZFX || !SZFX.stage) return setTimeout(go, 200); fresh.forEach(function (e) { var kind = ck ? SZFX.ballKind(e) : SZFX.eventKind(e); if (kind && SZFX.stageKinds[kind]) SZFX.stage(kind, { key: e.id, who: nm[ck ? e.striker_id : e.player_id], sub: ck && e.wicket_type ? String(e.wicket_type).replace(/_/g, ' ') : '' }); }); };
+          go();
+        });
+      });
+    });
+  }
   function pull() {
     if (busy) return; busy = 1;
     Promise.all([sb.from('sports_settings').select('*'), sb.from('sports_teams').select('id,name,short_name,logo_url,color'), sb.from('tournaments').select('id,name,sport'), sb.from('matches').select('*').in('status', LIVE)]).then(function (r) {
       if (r.some(function (x) { return x.error; })) throw r.filter(function (x) { return x.error; })[0].error;
       S = {}; (r[0].data || []).forEach(function (s) { S[s.key] = s.value; }); T = {}; (r[1].data || []).forEach(function (t) { T[t.id] = t; }); TO = {}; (r[2].data || []).forEach(function (t) { TO[t.id] = t; });
       ALL = MS = r[3].data || []; var ids = MS.map(function (m) { return m.id; });
-      return (ids.length ? sb.from('cricket_innings').select('*').in('match_id', ids) : Promise.resolve({ data: [] })).then(function (i) { INN = i.data || []; render(); });
+      return (ids.length ? sb.from('cricket_innings').select('*').in('match_id', ids) : Promise.resolve({ data: [] })).then(function (i) { INN = i.data || []; render(); watch(ids); });
     }).catch(function (e) { window.__szwErr = e; }).then(function () { busy = 0; });
   }
   var deb; function soon() { clearTimeout(deb); deb = setTimeout(pull, 400); }

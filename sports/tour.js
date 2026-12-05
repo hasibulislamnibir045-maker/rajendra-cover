@@ -189,11 +189,8 @@
           window.__szSeen = nowS; var oldTxt = (SZ.$('.sz-board .sz-bsc') || {}).textContent;
           cache = { m: m, t: t, ev: x[0], inn: x[1], balls: x[2], lu: x[3], setup: x[4], pl: x[5], rep: x[6][0] }; window.__szMatches = {}; window.__szMatches[m.id] = m; draw();
           if (fresh.length && window.SZFX && SZ.isLive(m)) {
-            var bd = SZ.$('.sz-board'), add = 0; fresh.sort(function (a, b) { return a.seq - b.seq; }).slice(-3).forEach(function (e) {
-              var isBall = e.over_no != null, kind = isBall ? SZFX.ballKind(e) : SZFX.eventKind(e); if (isBall) add += (e.runs_bat || 0) + (e.extra_runs || 0);
-              var who = (pm0[isBall ? e.striker_id : e.player_id] || {}).name; if (kind) SZFX.play(bd, kind, { who: who });
-            });
-            var sc = SZ.$$('.sz-board .sz-bsc .sz-num, .sz-board .sz-bsc .sz-cl'); if (sc.length && (SZ.$('.sz-board .sz-bsc') || {}).textContent !== oldTxt) SZFX.pop(sc[sc.length - 1], add ? '+' + add : '');
+            var add = 0; fresh.forEach(function (e) { if (e.over_no != null) add += (e.runs_bat || 0) + (e.extra_runs || 0); });
+            var sc = SZ.$$('.sz-board .sz-bsc .sz-num, .sz-board .sz-bsc .sz-cl, .sz-board .sz-tc.bat .tc-s b'); if (sc.length && (SZ.$('.sz-board .sz-bsc') || {}).textContent !== oldTxt) SZFX.pop(sc[sc.length - 1], add ? '+' + add : '');
           }
         });
       });
@@ -231,8 +228,10 @@
         head += side(m.home_team_id) + '<div class="sz-bsc"><span class="sz-num xl">' + (m.status === 'scheduled' ? 'vs' : m.home_score + ' - ' + m.away_score) + '</span>' + pen + '<div class="sz-bst">' + (m.status === 'live' ? '<b data-clock="' + m.id + '">' + SZ.clockTxt(m) + '</b> | ' : '') + SZ.period(m) + '</div></div>' + side(m.away_team_id);
       } else {
         var ins = cache.inn.filter(function (i) { return !i.is_super_over; });
-        var sc2 = function (tid) { var i = ins.filter(function (x) { return x.batting_team_id === tid; })[0]; return i ? '<b>' + i.runs + '/' + i.wickets + '</b><small>(' + SZ.overs(i.legal_balls) + ')</small>' : '<small>Yet to bat</small>'; };
-        head += side(m.home_team_id) + '<div class="sz-bsc ck2"><div class="sc2"><div class="l">' + sc2(m.home_team_id) + '</div><i class="vs">vs</i><div class="r">' + sc2(m.away_team_id) + '</div></div><div class="sz-bst">' + SZ.period(m) + '</div></div>' + side(m.away_team_id);
+        var ins = cache.inn.filter(function (i) { return !i.is_super_over; }), liveI = ins.filter(function (i) { return i.status === 'live'; })[0];
+        var tc = function (tid) { var i = ins.filter(function (x) { return x.batting_team_id === tid; })[0], bat = liveI && liveI.batting_team_id === tid;
+          return '<div class="sz-tc' + (bat ? ' bat' : '') + '" title="' + esc(SZ.tname(tid)) + '"><div class="tc-h">' + SZ.logo(tid, 'xl mini') + '<b>' + esc(SZ.tname(tid, 1)) + '</b>' + (bat ? '<em>🏏 BATTING</em>' : '') + '</div>' + (i ? '<div class="tc-s"><b>' + i.runs + '/' + i.wickets + '</b><small>' + SZ.overs(i.legal_balls) + ' ov</small></div>' : '<div class="tc-s"><small>Yet to bat</small></div>') + '</div>'; };
+        head = head.replace('<div class="sz-board-b">', '<div class="sz-board-b ck3">') + tc(m.home_team_id) + '<i class="vs">vs</i>' + tc(m.away_team_id);
       }
       head += '</div>';
       var extra = '';

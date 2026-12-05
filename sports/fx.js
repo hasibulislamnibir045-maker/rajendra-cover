@@ -113,3 +113,134 @@
     eventKind: function (e) { return e && !e.voided && K[e.type] && e.type !== 'run' ? e.type : null; }
   };
 })();
+
+/* ============================================================
+   FULL-SCREEN STAGE  (SZFX.stage)  — realistic scenes, any page.
+   Edge-less: feathered colour wash fades into the page, no border.
+   ============================================================ */
+(function () {
+  if (!window.SZFX || window.SZFX.stage) return;
+  var css = '' +
+    '.fxs{position:fixed;inset:0;z-index:2147483000;pointer-events:none;display:flex;align-items:center;justify-content:center;animation:fxsio 3.4s ease both;container-type:inline-size}' +
+    '@keyframes fxsio{0%{opacity:0}9%{opacity:1}84%{opacity:1}100%{opacity:0}}' +
+    '.fxs-bg{position:absolute;inset:-10%;background:radial-gradient(ellipse 70% 60% at 50% 50%,color-mix(in srgb,var(--c1) 88%,#000) 0,color-mix(in srgb,var(--c1) 62%,transparent) 42%,transparent 76%)}' +
+    '.fxs-bg::before{content:"";position:absolute;left:50%;top:50%;width:170vmax;aspect-ratio:1;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,var(--c2) 0 6deg,transparent 6deg 16deg);opacity:.22;-webkit-mask:radial-gradient(circle,#000 0,transparent 38%);mask:radial-gradient(circle,#000 0,transparent 38%);animation:fxspin 9s linear infinite}' +
+    '.fxs-in{position:relative;width:min(96vw,640px);display:flex;flex-direction:column;align-items:center;container-type:inline-size}' +
+    '.fxs-svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}' +
+    '.fxs-t{margin-top:-2%;text-align:center;animation:fxt 3.4s cubic-bezier(.2,1.5,.35,1) both}' +
+    '.fxs-t big{display:block;font-size:clamp(40px,17cqw,92px);font-weight:900;font-style:italic;letter-spacing:.03em;line-height:1;background:linear-gradient(180deg,#fff 8%,var(--c3) 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px rgba(0,0,0,.5);filter:drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 18px var(--c2))}' +
+    '.fxs-t small{display:inline-block;margin-top:6px;font-size:clamp(11px,3.6cqw,16px);font-weight:800;letter-spacing:.05em;color:#fff;background:rgba(0,0,0,.55);border:1px solid var(--c2);border-radius:99px;padding:3px 12px;text-transform:uppercase}' +
+    '.fxs-t em{display:block;margin-top:4px;font-style:normal;font-size:clamp(11px,3.4cqw,15px);font-weight:700;color:#fff;text-shadow:0 2px 6px #000}' +
+    '.fxs-e{position:absolute;bottom:-4%;font-size:clamp(22px,7cqw,42px);opacity:0;animation:fxsem 2.6s var(--d) ease-out both;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}' +
+    '@keyframes fxsem{0%{transform:translateY(0) scale(.4) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(var(--y)) translateX(var(--x)) scale(1.15) rotate(var(--r));opacity:0}}' +
+    /* svg motion helpers: origins are in viewBox units */
+    '.fxs-svg *{transform-box:view-box}' +
+    '.s-a{animation-fill-mode:both;animation-timing-function:linear}' +
+    /* batter swing (six) */
+    '.sw6{transform-origin:138px 142px;animation:sw6 3s .0s cubic-bezier(.4,0,.2,1) both}@keyframes sw6{0%{transform:rotate(130deg)}22%{transform:rotate(150deg)}38%{transform:rotate(-8deg)}100%{transform:rotate(-168deg)}}' +
+    '.sw4{transform-origin:138px 142px;animation:sw4 3s both cubic-bezier(.4,0,.2,1)}@keyframes sw4{0%{transform:rotate(120deg)}22%{transform:rotate(138deg)}38%{transform:rotate(-6deg)}100%{transform:rotate(-100deg)}}' +
+    '.bat-body{animation:bbody 3s both ease-in-out;transform-origin:125px 185px}@keyframes bbody{0%,20%{transform:rotate(-4deg)}38%{transform:rotate(6deg)}100%{transform:rotate(2deg)}}' +
+    '.b6{animation:b6 3s both}@keyframes b6{0%{transform:translate(250px,-40px) scale(.35);opacity:0;animation-timing-function:cubic-bezier(.5,0,.8,.6)}8%{opacity:1}36%{transform:translate(30px,0) scale(1);animation-timing-function:cubic-bezier(.2,.7,.4,1)}62%{transform:translate(120px,-135px) scale(.9)}100%{transform:translate(260px,-290px) scale(.35);opacity:.0}}' +
+    '.tr6{animation:tr6 3s both}@keyframes tr6{0%,36%{opacity:0;stroke-dashoffset:260}50%{opacity:.8}100%{opacity:0;stroke-dashoffset:0}}' +
+    '.b4{animation:b4 3s both}@keyframes b4{0%{transform:translate(250px,-40px) scale(.35);opacity:0;animation-timing-function:cubic-bezier(.5,0,.8,.6)}8%{opacity:1}36%{transform:translate(30px,0) scale(1);animation-timing-function:ease-out}50%{transform:translate(95px,4px) scale(.95)}56%{transform:translate(110px,-9px) scale(.95)}62%{transform:translate(135px,6px) scale(.92)}68%{transform:translate(150px,-5px) scale(.9)}100%{transform:translate(215px,8px) scale(.82)}}' +
+    '.brd{animation:brd 3s both}@keyframes brd{0%,72%{filter:none;transform:none}78%{filter:brightness(2.2);transform:scale(1.08)}88%{filter:brightness(1.4);transform:scale(1)}100%{filter:none}}' +
+    '.rope{stroke-dasharray:5 6;animation:fxdash 1.2s linear infinite}' +
+    '.flsh{animation:flsh 3s both}@keyframes flsh{0%,36%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.3)}60%{opacity:0;transform:scale(1.8)}100%{opacity:0}}' +
+    '.fw{animation:fxfw 1.4s var(--d) ease-out both;transform-origin:var(--o)}' +
+    /* wicket */
+    '.bw{animation:bw 3s both}@keyframes bw{0%{transform:translate(70px,-110px) scale(.25);opacity:0;animation-timing-function:cubic-bezier(.6,0,.9,.6)}10%{opacity:1}30%{transform:translate(0,0) scale(1)}34%{transform:translate(-40px,30px) scale(.9);animation-timing-function:ease-out}60%{transform:translate(-120px,70px) scale(.8) rotate(-300deg)}100%{transform:translate(-160px,60px) scale(.8);opacity:0}}' +
+    '.stp{animation:stp 3s both;transform-origin:var(--ox) 215px}@keyframes stp{0%,30%{transform:none;opacity:1}38%{transform:rotate(calc(var(--r)*.6)) translate(calc(var(--x)*.4),-4px)}70%{transform:rotate(var(--r)) translate(var(--x),24px);opacity:1}100%{transform:rotate(calc(var(--r)*1.4)) translate(calc(var(--x)*1.6),40px);opacity:0}}' +
+    '.bl{animation:bl 3s both}@keyframes bl{0%,30%{transform:none}100%{transform:translate(var(--x),-120px) rotate(var(--r));opacity:0}}' +
+    '.dust{animation:dust 2.2s 1s ease-out both;transform-origin:var(--o)}@keyframes dust{0%{transform:scale(.2);opacity:.7}100%{transform:scale(2.4);opacity:0}}' +
+    '.fg{animation:fg 3s both}@keyframes fg{0%,30%{opacity:0;transform:scale(.3)}36%{opacity:1;transform:scale(1.2)}60%,100%{opacity:0;transform:scale(2)}}' +
+    '.fing{animation:fing 3s both;transform-origin:325px 150px}@keyframes fing{0%,35%{transform:rotate(-70deg);opacity:0}48%{transform:rotate(8deg);opacity:1}100%{transform:rotate(0);opacity:1}}' +
+    /* umpire */
+    '.ua{animation:ua 3s both}@keyframes ua{0%{transform:rotate(0)}22%{transform:rotate(var(--a))}100%{transform:rotate(var(--a))}}' +
+    '.ub{animation:fxpp .5s .2s cubic-bezier(.2,1.8,.4,1) both}' +
+    /* goal */
+    '.gk{animation:gk 3s both;transform-origin:200px 170px}@keyframes gk{0%,24%{transform:none}52%{transform:translate(-62px,-10px) rotate(-62deg)}100%{transform:translate(-70px,-4px) rotate(-70deg)}}' +
+    '.gb{animation:gb 3s both}@keyframes gb{0%{transform:translate(0,95px) scale(2.2);opacity:0;animation-timing-function:cubic-bezier(.3,.8,.5,1)}8%{opacity:1}42%{transform:translate(78px,-72px) scale(.95)}52%{transform:translate(78px,-72px) scale(.9)}64%{transform:translate(70px,-52px) scale(.86)}72%{transform:translate(66px,-60px) scale(.86)}100%{transform:translate(64px,-50px) scale(.86) rotate(260deg)}}' +
+    '.gbm{animation:gbm 3s both}@keyframes gbm{0%{transform:translate(0,95px) scale(2.2);opacity:0;animation-timing-function:cubic-bezier(.3,.8,.5,1)}8%{opacity:1}40%{transform:translate(-92px,-70px) scale(.95)}48%{transform:translate(-100px,-62px) scale(.95)}100%{transform:translate(-200px,40px) scale(1.3) rotate(-420deg);opacity:0}}' +
+    '.gnet{animation:gnet 3s both;transform-origin:200px 60px}@keyframes gnet{0%,40%{transform:none}46%{transform:scale(1.09,1.16)}56%{transform:scale(.97,.94)}66%{transform:scale(1.03,1.06)}100%{transform:none}}' +
+    '.gpost{animation:gpost 3s both}@keyframes gpost{0%,42%{stroke:#fff}46%{stroke:#fca5a5}70%,100%{stroke:#fff}}' +
+    /* referee */
+    '.ra{animation:ra 3s both;transform-origin:182px 128px}@keyframes ra{0%,12%{transform:rotate(0)}28%{transform:rotate(-168deg)}100%{transform:rotate(-168deg)}}' +
+    '.rc{animation:rc 3s both}@keyframes rc{0%,22%{opacity:0;transform:scale(.3)}32%{opacity:1;transform:scale(1.25)}42%,100%{opacity:1;transform:scale(1)}}' +
+    '.rcs{animation:rcs 1.2s 1s ease-in-out infinite;transform-origin:182px 48px}@keyframes rcs{50%{transform:rotate(-5deg) scale(1.04)}}' +
+    '.cam{animation:fxfl .5s var(--d) ease-out both}' +
+    /* corner */
+    '.cb{animation:cb 3s both}@keyframes cb{0%,12%{transform:translate(0,0) scale(1)}30%{transform:translate(-30px,-80px) scale(1.05);}58%{transform:translate(120px,-115px) scale(.95)}78%{transform:translate(215px,-60px) scale(.85)}100%{transform:translate(215px,-50px) scale(.8);opacity:.0}}' +
+    '.cfl{transform-origin:28px 70px;animation:fxfg 2.4s ease-in-out infinite}' +
+    /* sub */
+    '.sbi{animation:sbi 3s both}@keyframes sbi{0%,10%{transform:translateY(40px);opacity:0}28%,100%{transform:none;opacity:1}}' +
+    '.sbp{animation:sbp .9s ease-in-out infinite alternate}@keyframes sbp{to{transform:translateY(var(--y))}}' +
+    '@media (prefers-reduced-motion:reduce){.fxs *{animation-duration:.01s!important}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var S = function (inner) { return '<svg class="fxs-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' + inner + '</svg>'; };
+  var ballC = '<circle r="9" fill="#c62828" stroke="#6d1010" stroke-width="1.5"/><path d="M-7.5 -3.5 Q0 -8 7.5 -3.5 M-7.5 3.5 Q0 8 7.5 3.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 2"/><ellipse cx="-3" cy="-4" rx="3" ry="2" fill="#fff" opacity=".35"/>';
+  var sball = '<circle r="11" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M0 -4.5 L4.6 -1 L2.8 4.5 L-2.8 4.5 L-4.6 -1Z" fill="#222"/><path d="M0 -11 V-4.5 M11 -2 L4.6 -1 M6 9 L2.8 4.5 M-6 9 L-2.8 4.5 M-11 -2 L-4.6 -1" stroke="#222" stroke-width="1.1"/><ellipse cx="-4" cy="-5" rx="3" ry="2" fill="#fff" opacity=".5"/>';
+  var crowd = function (y, n, col) { var h = ''; for (var i = 0; i < n; i++) { var x = 8 + i * (384 / (n - 1)), r = 7 + (i * 7 % 3); h += '<circle cx="' + x.toFixed(0) + '" cy="' + (y + (i % 2) * 5) + '" r="' + r + '" fill="' + col + '"/>'; if (i % 5 === 2) h += '<circle class="cam" style="--d:' + (0.2 + (i % 7) * 0.35).toFixed(2) + 's" cx="' + x.toFixed(0) + '" cy="' + (y - 4) + '" r="2.4" fill="#fff"/>'; } return '<g opacity=".55">' + h + '</g>'; };
+  var field = '<ellipse cx="200" cy="262" rx="215" ry="34" fill="#2f8f3e" opacity=".9"/><ellipse cx="200" cy="262" rx="215" ry="34" fill="none" stroke="#1d6a2b" stroke-width="2"/><rect x="170" y="238" width="60" height="48" rx="4" fill="#d9c27a" opacity=".55"/>';
+  var spark = function (x, y, d, c, big) { var l = ''; for (var i = 0; i < 12; i++) { var a = i * 30 * Math.PI / 180; l += '<line x1="' + (Math.cos(a) * 5).toFixed(1) + '" y1="' + (Math.sin(a) * 5).toFixed(1) + '" x2="' + (Math.cos(a) * (big ? 30 : 20)).toFixed(1) + '" y2="' + (Math.sin(a) * (big ? 30 : 20)).toFixed(1) + '"/>'; } return '<g transform="translate(' + x + ' ' + y + ')"><g class="fw" style="--d:' + d + 's;--o:0 0" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round">' + l + '</g></g>'; };
+
+  /* batter facing right; ground y=250 */
+  var batter = function (cls) {
+    return '<g class="bat-body"><path d="M125 186 L106 250 M125 186 L146 250" stroke="#f1f5f9" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M99 252 h16 M138 252 h18" stroke="#111" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M125 190 L131 132" stroke="#f8fafc" stroke-width="19" stroke-linecap="round"/><circle cx="134" cy="112" r="11" fill="#e0ac84"/><path d="M122 112 a12 12 0 0 1 24 -2 l-1 5 h-23z" fill="#1e3a8a"/><path d="M143 114 h8" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"/>' +
+      '<g class="' + cls + '"><path d="M131 138 L138 142" stroke="#e0ac84" stroke-width="7" stroke-linecap="round"/><g><rect x="134" y="140" width="9" height="30" rx="3" fill="#7a4a1c"/><rect x="131.5" y="168" width="14" height="52" rx="4" fill="#e6c78a" stroke="#8a6a2c" stroke-width="1.3"/><rect x="133" y="172" width="11" height="3" fill="#b8860b" opacity=".6"/></g></g></g>';
+  };
+  var umpire = function (aL, aR) {
+    var arm = function (side, a) { var sx = side * 17; return '<g class="ua" style="--a:' + a + 'deg;transform-origin:' + (200 + sx) + 'px 112px"><path d="M' + (200 + sx) + ' 112 L' + (200 + sx) + ' 168" stroke="#f8fafc" stroke-width="10" stroke-linecap="round"/><circle cx="' + (200 + sx) + '" cy="172" r="6.5" fill="#e0ac84"/></g>'; };
+    return '<g><path d="M188 190 L186 262 M212 190 L214 262" stroke="#1e293b" stroke-width="12" stroke-linecap="round"/><path d="M200 108 L200 196" stroke="#f8fafc" stroke-width="34" stroke-linecap="round"/><path d="M183 118 L217 118" stroke="#cbd5e1" stroke-width="3"/><circle cx="200" cy="80" r="15" fill="#e0ac84"/><path d="M183 76 a17 14 0 0 1 34 0z" fill="#0f172a"/><path d="M181 78 h38" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/></g>' + arm(-1, aL) + arm(1, aR);
+  };
+  var ART = {
+    six: function () { return S(crowd(285, 17, '#1e1b4b') + '<path d="M150 205 Q250 -60 420 -110" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-dasharray="260" class="tr6" style="stroke-dasharray:6 8"/>' + field + batter('sw6') + '<g transform="translate(168 205)"><g class="b6">' + ballC + '</g></g><g class="flsh" style="transform-origin:168px 205px"><circle cx="168" cy="205" r="26" fill="#fff" opacity=".9"/></g>' + spark(300, 70, 1.5, '#fde047', 1) + spark(240, 40, 1.8, '#f472b6') + spark(340, 110, 2.0, '#67e8f9') + spark(80, 60, 2.2, '#a78bfa') + spark(350, 40, 2.4, '#fb923c')); },
+    four: function () { return S(crowd(290, 17, '#052e1a') + field + '<ellipse class="rope" cx="200" cy="258" rx="196" ry="30" fill="none" stroke="#fff" stroke-width="3"/><g class="brd" style="transform-origin:372px 238px"><rect x="346" y="224" width="46" height="26" rx="4" fill="#0f172a" stroke="#34d399" stroke-width="2"/><text x="369" y="244" text-anchor="middle" font-size="19" font-weight="900" fill="#34d399">4</text></g>' + batter('sw4') + '<g transform="translate(168 205)"><g class="b4">' + ballC + '</g></g><g stroke="#a7f3d0" stroke-width="3" stroke-linecap="round" class="flsh" style="transform-origin:200px 240px"><line x1="190" y1="232" x2="260" y2="236"/><line x1="195" y1="242" x2="290" y2="244"/><line x1="190" y1="250" x2="250" y2="252"/></g>' + spark(168, 205, .2, '#fde68a')); },
+    wicket: function () {
+      var st = function (x, r, dx) { return '<rect class="stp" style="--ox:' + (x + 4) + 'px;--r:' + r + 'deg;--x:' + dx + 'px" x="' + x + '" y="108" width="9" height="124" rx="3" fill="#f3e2a9" stroke="#8a6d1a" stroke-width="1.5"/>'; };
+      return S(crowd(285, 17, '#450a0a') + '<ellipse cx="200" cy="236" rx="120" ry="16" fill="#3a2a10" opacity=".55"/>' + st(172, -16, -30) + st(195.5, 8, 6) + st(219, 22, 44) +
+        '<rect class="bl" style="--x:-70px;--r:-260deg" x="174" y="100" width="25" height="6" rx="2" fill="#e11d48"/><rect class="bl" style="--x:80px;--r:300deg" x="201" y="100" width="25" height="6" rx="2" fill="#e11d48"/>' +
+        '<g transform="translate(200 160)"><g class="bw">' + ballC + '</g></g><g class="fg" style="transform-origin:200px 160px"><circle cx="200" cy="160" r="40" fill="#fff" opacity=".85"/></g>' +
+        '<ellipse class="dust" style="--o:200px 235px" cx="200" cy="235" rx="60" ry="14" fill="#c9a96a"/>' + spark(200, 150, 1.0, '#fca5a5', 1) +
+        '<g class="fing"><path d="M325 190 L325 140" stroke="#f8fafc" stroke-width="14" stroke-linecap="round"/><path d="M325 140 L325 112" stroke="#e0ac84" stroke-width="8" stroke-linecap="round"/><circle cx="325" cy="214" r="18" fill="#e0ac84" opacity="0"/></g><text class="ub" x="325" y="95" text-anchor="middle" font-size="46" style="animation-delay:1.3s">☝️</text>'); },
+    wide: function () { return S(crowd(285, 17, '#422006') + umpire(-90, 90) + '<text class="ub" x="70" y="140" font-size="40">↔️</text>' + '<g stroke="#fde68a" stroke-width="5" stroke-linecap="round"><line class="flsh" x1="40" y1="150" x2="110" y2="150"/><line class="flsh" x1="360" y1="150" x2="290" y2="150"/></g>'); },
+    noball: function () { return S(crowd(285, 17, '#422006') + umpire(0, 90) + '<text class="ub" x="318" y="130" font-size="40">🚫</text>'); },
+    goal: function (miss) {
+      var net = ''; for (var i = 0; i <= 14; i++) net += '<line x1="' + (90 + i * 15) + '" y1="46" x2="' + (110 + i * 12.9) + '" y2="154"/>'; for (var j = 0; j <= 7; j++) net += '<line x1="' + (92 + j * 2) + '" y1="' + (46 + j * 15) + '" x2="' + (308 - j * 2) + '" y2="' + (46 + j * 15) + '"/>';
+      var keeper = '<g class="gk"><path d="M200 168 L190 214 M200 168 L212 214" stroke="#0ea5e9" stroke-width="9" stroke-linecap="round"/><path d="M200 172 L200 122" stroke="#f59e0b" stroke-width="17" stroke-linecap="round"/><circle cx="200" cy="106" r="10" fill="#e0ac84"/><path d="M200 132 L168 112 M200 132 L232 112" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/><circle cx="165" cy="110" r="7" fill="#f8fafc"/><circle cx="235" cy="110" r="7" fill="#f8fafc"/></g>';
+      return S(crowd(20, 17, '#0b1a12') + '<ellipse cx="200" cy="262" rx="220" ry="34" fill="#1f7a37" opacity=".85"/><g class="gnet" stroke="rgba(255,255,255,.55)" stroke-width="1.1">' + net + '</g><path class="gpost" d="M84 188 V44 H316 V188" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>' + keeper + '<g transform="translate(200 215)"><g class="' + (miss ? 'gbm' : 'gb') + '">' + sball + '</g></g>' + (miss ? '<text class="ub" x="200" y="150" text-anchor="middle" font-size="72" style="animation-delay:1.3s">❌</text>' : spark(280, 90, 1.4, '#fde047', 1) + spark(120, 80, 1.6, '#86efac')));
+    },
+    card: function (col) { var hi = col === 'red' ? '#ef4444' : '#facc15'; return S(crowd(285, 17, '#1c1917') + field + '<g><path d="M184 190 L178 258 M200 190 L206 258" stroke="#111827" stroke-width="12" stroke-linecap="round"/><path d="M190 196 L190 130" stroke="#111827" stroke-width="30" stroke-linecap="round"/><circle cx="190" cy="104" r="14" fill="#e0ac84"/><path d="M176 98 a14 12 0 0 1 28 0z" fill="#2b2118"/><path d="M174 136 L150 166" stroke="#111827" stroke-width="9" stroke-linecap="round"/><g class="ra"><path d="M182 128 L182 74" stroke="#111827" stroke-width="9" stroke-linecap="round"/><circle cx="182" cy="68" r="6" fill="#e0ac84"/></g></g>' +
+      '<g class="rc"><g class="rcs"><rect x="168" y="12" width="34" height="48" rx="4" fill="' + hi + '" stroke="#fff" stroke-width="2.5"/><rect x="172" y="16" width="12" height="40" rx="3" fill="#fff" opacity=".35"/></g></g>' +
+      [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<circle class="cam" style="--d:' + (0.7 + i * .3).toFixed(1) + 's" cx="' + (30 + i * 55 + (i % 2) * 14) + '" cy="' + (200 + (i % 3) * 26) + '" r="6" fill="#fff"/>'; }).join('')); },
+    corner: function () { return S(crowd(285, 17, '#082f49') + '<ellipse cx="200" cy="262" rx="220" ry="34" fill="#1f7a37" opacity=".85"/><path d="M30 252 A34 34 0 0 1 64 218" stroke="#fff" stroke-width="3" fill="none"/><rect x="200" y="196" width="170" height="60" fill="none" stroke="#ffffff88" stroke-width="2"/><path d="M40 236 Q150 60 330 214" stroke="#fff" stroke-width="2.4" stroke-dasharray="4 6" fill="none" opacity=".7"/><line x1="28" y1="252" x2="28" y2="150" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="cfl" d="M30 150 L90 168 L30 188Z" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/><g transform="translate(46 240)"><g class="cb">' + sball + '</g></g>'); },
+    sub: function () { return S(crowd(285, 17, '#042f2e') + field + '<g class="sbi"><rect x="108" y="40" width="184" height="128" rx="12" fill="#0f172a" stroke="#5eead4" stroke-width="4"/><rect x="190" y="168" width="20" height="38" fill="#475569"/><text x="150" y="86" text-anchor="middle" font-size="16" font-weight="800" fill="#4ade80">IN</text><text x="250" y="86" text-anchor="middle" font-size="16" font-weight="800" fill="#f87171">OUT</text><g class="sbp" style="--y:-6px"><path d="M150 100 L172 130 H158 V152 H142 V130 H128Z" fill="#22c55e"/></g><g class="sbp" style="--y:6px"><path d="M250 152 L228 122 H242 V100 H258 V122 H272Z" fill="#ef4444"/></g><path d="M196 110 h8 M196 130 h8" stroke="#5eead4" stroke-width="3"/></g>'); }
+  };
+  var EM = { six: ['🔥', '🏏', '🎆', '🎉', '💥', '🙌'], four: ['🏏', '💨', '🙌', '👏'], wicket: ['☝️', '💥', '🎯', '😱'], wide: ['🙅', '↔️'], noball: ['🚫', '🙅'], goal: ['⚽', '🥅', '🎉', '🔥', '🙌'], yellow: ['🟨', '📣', '😬'], red: ['🟥', '📣', '😱'], corner: ['🚩', '🦶', '⚽'], sub: ['🔁', '👟', '👏'], pso_miss: ['❌', '😱'], pso_goal: ['⚽', '🎉'] };
+  var K = {
+    six: { t: 'SIX!', c1: '#4c1d95', c2: '#f5b301', c3: '#fde047', a: 'six' }, four: { t: 'FOUR!', c1: '#065f46', c2: '#34d399', c3: '#a7f3d0', a: 'four' },
+    wicket: { t: 'OUT!', c1: '#7f1d1d', c2: '#f87171', c3: '#fecaca', a: 'wicket' }, wide: { t: 'WIDE', c1: '#78350f', c2: '#fbbf24', c3: '#fde68a', a: 'wide' }, noball: { t: 'NO BALL', c1: '#78350f', c2: '#fbbf24', c3: '#fde68a', a: 'noball' },
+    goal: { t: 'GOAL!', c1: '#14532d', c2: '#facc15', c3: '#fde047', a: 'goal', em: 'goal' }, pen_goal: { t: 'PENALTY GOAL!', c1: '#14532d', c2: '#facc15', c3: '#fde047', a: 'goal', em: 'goal' }, own_goal: { t: 'OWN GOAL', c1: '#7c2d12', c2: '#fb923c', c3: '#fed7aa', a: 'goal', em: 'goal' },
+    pso_goal: { t: 'SCORED!', c1: '#14532d', c2: '#86efac', c3: '#bbf7d0', a: 'goal' }, pso_miss: { t: 'MISSED!', c1: '#7f1d1d', c2: '#f87171', c3: '#fecaca', a: 'miss' },
+    yellow: { t: 'YELLOW CARD', c1: '#854d0e', c2: '#facc15', c3: '#fef08a', a: 'yc' }, red: { t: 'RED CARD', c1: '#7f1d1d', c2: '#f87171', c3: '#fecaca', a: 'rc' },
+    corner: { t: 'CORNER', c1: '#075985', c2: '#38bdf8', c3: '#bae6fd', a: 'corner' }, sub: { t: 'SUBSTITUTION', c1: '#115e59', c2: '#5eead4', c3: '#ccfbf1', a: 'sub' }
+  };
+  var art = function (a) { return a === 'goal' ? ART.goal(false) : a === 'miss' ? ART.goal(true) : a === 'yc' ? ART.card('yellow') : a === 'rc' ? ART.card('red') : ART[a](); };
+  var esc = function (s) { return String(s || '').replace(/[<>&"]/g, ''); };
+  var tq = 0;
+  function show(kind, o) {
+    var k = K[kind]; if (!k) return; o = o || {};
+    var el = document.createElement('div'); el.className = 'fxs'; el.style.cssText = '--c1:' + k.c1 + ';--c2:' + k.c2 + ';--c3:' + k.c3;
+    var em = EM[kind] || EM[k.em] || [], e = ''; for (var i = 0; i < 9 && em.length; i++) e += '<span class="fxs-e" style="left:' + (6 + Math.round(Math.random() * 86)) + '%;--d:' + (0.2 + i * .22).toFixed(2) + 's;--y:' + -(160 + Math.round(Math.random() * 260)) + 'px;--x:' + Math.round(Math.random() * 80 - 40) + 'px;--r:' + Math.round(Math.random() * 60 - 30) + 'deg">' + em[i % em.length] + '</span>';
+    el.innerHTML = '<div class="fxs-bg"></div><div class="fxs-in">' + art(k.a) + '<div class="fxs-t"><big style="' + (k.t.length > 9 ? 'font-size:clamp(28px,10.5cqw,60px)' : '') + '">' + k.t + '</big>' + (o.who ? '<small>' + esc(o.who) + '</small>' : '') + (o.sub ? '<em>' + esc(o.sub) + '</em>' : '') + '</div>' + e + '</div>';
+    document.body.appendChild(el); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3500);
+  }
+  var seen = {};
+  SZFX.stage = function (kind, o) {
+    if (!K[kind]) return; o = o || {}; if (o.key) { if (seen[o.key]) return; seen[o.key] = 1; }
+    var now = Date.now(), at = Math.max(now, tq), wait = at - now; tq = at + 3300;
+    if (wait <= 0) show(kind, o); else setTimeout(function () { show(kind, o); }, wait);
+  };
+  SZFX.stageKinds = K;
+})();
