@@ -7,6 +7,16 @@
   /* ---------- cricket maths (shared with scorer + PDF) ---------- */
   var BOWLER_WKT = ['bowled', 'caught', 'lbw', 'stumped', 'hit_wicket'];
   SZ.ck = {
+    /* who is on strike AFTER the given (last) ball: same rules the scorer uses (odd runs, end of over, wicket) */
+    crease: function (inn, b) {
+      if (!b) return { striker: null, non: null };
+      var s = b.striker_id, n = b.non_striker_id, odd = function (x) { return (x || 0) % 2 === 1; }, swap;
+      if (b.extra_type === 'wd') swap = odd((b.extra_runs || 1) - 1); else if (b.extra_type === 'nb') swap = odd(b.runs_bat); else if (b.extra_type) swap = odd(b.extra_runs); else swap = odd(b.runs_bat);
+      if (swap) { var x = s; s = n; n = x; }
+      if (b.is_legal && inn.legal_balls % 6 === 0) { var y = s; s = n; n = y; }
+      if (b.wicket_type && b.wicket_type !== 'retired') { if (b.out_player_id === s) s = null; else if (b.out_player_id === n) n = null; }
+      return { striker: s, non: n };
+    },
     stats: function (inn, balls, players) {
       var pm = {}; players.forEach(function (p) { pm[p.id] = p; });
       var bat = {}, bowl = {}, fow = [], runs = 0, wk = 0, order = [];
@@ -194,9 +204,8 @@
       var inn = cache.inn, ci = inn[inn.length - 1]; if (!ci) return null;
       var bb = (cache.balls || []).filter(function (b) { return b.innings_id === ci.id && !b.voided; }).sort(function (a, b) { return a.seq - b.seq; }), last = bb[bb.length - 1];
       var st = SZ.ck.stats(ci, bb, cache.pl); if (!last) return { ci: ci, bat: [], bowl: null, chips: [], st: st };
-      var outIds = {}; st.bat.forEach(function (b) { if (b.out) outIds[b.id] = 1; });
-      var bat = [last.striker_id, last.non_striker_id].filter(function (id) { return id && !outIds[id]; });
-      return { ci: ci, st: st, bat: bat, striker: outIds[last.striker_id] ? null : last.striker_id, bowl: last.bowler_id, chips: bb.filter(function (b) { return b.over_no === last.over_no; }) };
+      var cr = SZ.ck.crease(ci, last);
+      return { ci: ci, st: st, bat: [cr.striker, cr.non].filter(Boolean), striker: cr.striker, bowl: last.bowler_id, chips: bb.filter(function (b) { return b.over_no === last.over_no; }) };
     }
     var shortN = function (n) { n = String(n || '').trim().split(/\s+/); return n.length < 2 ? n.join(' ') : n[0][0] + ' ' + n.slice(1).join(' '); };
     var chipHtml = function (b) { var c = SZ.ck.chip(b); return '<i class="b' + (c === 'W' ? ' w' : (c === '4' ? ' f4' : c === '6' ? ' s6' : /^(Wd|Nb|B\d|LB)/.test(c) ? ' ex' : c === '0' ? ' dot' : '')) + '">' + c + '</i>'; };
@@ -216,13 +225,14 @@
     function draw() {
       var m = cache.m, t = cache.t, fb = t.sport === 'football', live = SZ.isLive(m);
       var head = '<a class="sz-back" href="#/t/' + esc(t.slug || '') + '">‹ ' + esc(t.name || 'Tournament') + '</a><section class="sz-board ' + (fb ? 'fb' : 'ck') + (live ? ' live' : '') + '"><div class="sz-board-t">' + (SZ.STAGE[m.stage] || '') + (m.scheduled_at ? ' · ' + SZ.fmtDT(m.scheduled_at) : '') + (m.venue ? ' · ' + esc(m.venue) : '') + ' ' + SZ.badge(m) + '</div><div class="sz-board-b">';
-      var side = function (tid) { return '<div class="sz-bs">' + SZ.logo(tid, 'xl') + '<b>' + esc(SZ.tname(tid, 1)) + '</b><small>' + esc(SZ.tname(tid)) + '</small></div>'; };
+      var side = function (tid) { return '<div class="sz-bs" title="' + esc(SZ.tname(tid)) + '">' + SZ.logo(tid, 'xl mini') + '<b>' + esc(SZ.tname(tid, 1)) + '</b></div>'; };
       if (fb) {
         var s = m.state || {}, pen = (s.pen_home || s.pen_away || m.status === 'pens') ? '<small>Pens ' + (s.pen_home || 0) + ' - ' + (s.pen_away || 0) + '</small>' : '';
         head += side(m.home_team_id) + '<div class="sz-bsc"><span class="sz-num xl">' + (m.status === 'scheduled' ? 'vs' : m.home_score + ' - ' + m.away_score) + '</span>' + pen + '<div class="sz-bst">' + (m.status === 'live' ? '<b data-clock="' + m.id + '">' + SZ.clockTxt(m) + '</b> | ' : '') + SZ.period(m) + '</div></div>' + side(m.away_team_id);
       } else {
         var ins = cache.inn.filter(function (i) { return !i.is_super_over; });
-        head += side(m.home_team_id) + '<div class="sz-bsc">' + (ins.length ? ins.map(function (i) { return '<div class="sz-cl big"><b>' + esc(SZ.tname(i.batting_team_id, 1)) + '</b> ' + i.runs + '/' + i.wickets + ' <small>(' + SZ.overs(i.legal_balls) + '/' + i.max_overs + ')</small></div>'; }).join('') : '<span class="sz-num xl">vs</span>') + '<div class="sz-bst">' + SZ.period(m) + '</div></div>' + side(m.away_team_id);
+        var sc2 = function (tid) { var i = ins.filter(function (x) { return x.batting_team_id === tid; })[0]; return i ? '<b>' + i.runs + '/' + i.wickets + '</b><small>(' + SZ.overs(i.legal_balls) + ')</small>' : '<small>Yet to bat</small>'; };
+        head += side(m.home_team_id) + '<div class="sz-bsc ck2"><div class="sc2"><div class="l">' + sc2(m.home_team_id) + '</div><div class="r">' + sc2(m.away_team_id) + '</div></div><div class="sz-bst">' + SZ.period(m) + '</div></div>' + side(m.away_team_id);
       }
       head += '</div>';
       var extra = '';
