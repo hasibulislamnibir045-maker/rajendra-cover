@@ -10,7 +10,9 @@
   var canT = function (tid) { return isMain() || ((SZ.roles && SZ.roles.tournaments) || []).indexOf(tid) >= 0; };
   var q = function (p) { return p.then(SZ.ok); };
   var T = function (n) { return SZ.sb.from(n); };
-  var FM = { '4-3-3': 1, '4-4-2': 1, '4-2-3-1': 1, '3-5-2': 1 };
+  var FM = { '4-3-3': 1, '4-4-2': 1, '4-2-3-1': 1, '3-5-2': 1, '3-4-3': 1, '5-3-2': 1 };
+  var okFm = function (f) { var r = String(f || '').split('-').map(Number); return r.length >= 2 && r.length <= 6 && r.every(function (n) { return n > 0; }) && r.reduce(function (a, b) { return a + b; }, 0) === 10; };
+  var fmOf = function (f) { return okFm(f) ? f : '4-4-2'; };
 
   /* ---------- shared helpers ---------- */
   SZ.modal = function (html, onMount) {
@@ -68,7 +70,7 @@
         if (!alive()) return;
         var h = head, myT = SZ.tours.filter(function (t) { return canT(t.id); });
         if (isMain()) {
-          h += '<div class="ad-tabs">' + [['tours', 'Tournaments'], ['teams', 'Teams & Players'], ['settings', 'Site Settings'], ['staff', 'Staff'], ['log', 'Activity Log']].map(function (x) { return '<button data-tab="' + x[0] + '" class="' + (mtab === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div id="mt"></div>';
+          h += '<div class="ad-tabs">' + [['tours', 'Tournaments'], ['friendly', 'Friendly Matches'], ['teams', 'Teams & Players'], ['news', 'Announcements'], ['settings', 'Site Settings'], ['staff', 'Staff'], ['log', 'Activity Log']].map(function (x) { return '<button data-tab="' + x[0] + '" class="' + (mtab === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div id="mt"></div>';
         } else if (myT.length) {
           h += '<div class="ad-card"><h3>আপনার টুর্নামেন্ট</h3><div class="ad-list">' + myT.map(function (t) { return '<div><span><b>' + esc(t.name) + '</b><br><small class="sz-muted">' + t.sport + ' · ' + t.status + '</small></span><a class="sz-btn sm dark" href="#/admin/t/' + t.id + '">Manage</a></div>'; }).join('') + '</div></div>';
         }
@@ -89,14 +91,58 @@
   function mainTab(box, alive) {
     if (mtab === 'tours') return tabTours(box);
     if (mtab === 'teams') return tabTeams(box);
+    if (mtab === 'friendly') return tabFriendly(box);
+    if (mtab === 'news') return tabNews(box);
     if (mtab === 'settings') return tabSettings(box);
     if (mtab === 'staff') return tabStaff(box);
     return tabLog(box);
   }
 
+
+  /* ----- friendly matches (no tournament needed) ----- */
+  function tabFriendly(box) {
+    var fids = SZ.tours.filter(SZ.isFriendlyT).map(function (t) { return t.id; });
+    (fids.length ? q(T('matches').select('*').in('tournament_id', fids).order('scheduled_at', { ascending: false }).limit(60)) : Promise.resolve([])).then(function (ms) {
+      var row = function (x) { var sp = SZ.sportOf(x);
+        return '<div><span><b>' + (sp === 'cricket' ? '🏏 ' : '⚽ ') + esc(SZ.tname(x.home_team_id, 1)) + ' vs ' + esc(SZ.tname(x.away_team_id, 1)) + '</b><br><small class="sz-muted">' + SZ.fmtDT(x.scheduled_at) + (x.venue ? ' · ' + esc(x.venue) : '') + ' · ' + x.status + '</small></span><span class="sz-row">' +
+          '<a class="sz-btn sm" href="#/setup/' + x.id + '">Line-up</a><a class="sz-btn sm pri" href="#/score/' + x.id + '">' + (x.status === 'scheduled' ? 'Start / Score' : 'Score') + '</a><a class="sz-btn sm dark" href="#/m/' + x.id + '">View</a>' + (x.status === 'scheduled' ? '<button class="sz-btn sm" data-del="' + x.id + '">Delete</button>' : '') + '</span></div>'; };
+      box.innerHTML = '<div class="ad-card"><div class="sz-row sp"><h3>Friendly Matches</h3><button class="sz-btn pri sm" id="nf">+ Create Match</button></div><p class="sz-note">টুর্নামেন্ট ছাড়াই দুটি টিম নিয়ে ম্যাচ। Live / Upcoming / Results-এ “FRIENDLY” লেবেলসহ দেখাবে।</p><div class="ad-list">' + (ms.map(row).join('') || '<div class="sz-muted">কোনো ফ্রেন্ডলি ম্যাচ নেই।</div>') + '</div></div>';
+      SZ.$$('[data-del]', box).forEach(function (b) { b.onclick = function () { if (!confirm('ম্যাচটি মুছবেন?')) return; q(T('matches').delete().eq('id', b.getAttribute('data-del'))).then(function () { SZ.log('delete_friendly', b.getAttribute('data-del')); tabFriendly(box); }).catch(SZ.fail); }; });
+      $('#nf').onclick = function () {
+        q(T('sports_teams').select('id,name').order('name')).then(function (teams) {
+          if (teams.length < 2) return SZ.toast('আগে অন্তত দুটি টিম যোগ করুন (Teams & Players)', true);
+          var opts = teams.map(function (t) { return [t.id, t.name]; });
+          var md = SZ.modal('<h3>Create Friendly Match</h3><div class="sz-fg">' + sel('f-sp', 'খেলা', [['football', '⚽ Football'], ['cricket', '🏏 Cricket']], 'football') + sel('f-a', 'Team A', opts, teams[0].id) + sel('f-b', 'Team B', opts, teams[1].id) +
+            field('f-dt', 'তারিখ ও সময়', SZ.toLocalInput(new Date(Date.now() + 3600e3)), 'datetime-local') + field('f-v', 'ভেন্যু', '') + field('f-d', 'হাফ/ওভার (ফুটবল: প্রতি হাফ মিনিট, ক্রিকেট: ওভার)', '45', 'number') + '</div><div class="sz-row"><button class="sz-btn pri" id="f-ok">Save</button><button class="sz-btn" id="f-x">বাতিল</button></div>');
+          var spEl = $('#f-sp'); spEl.onchange = function () { $('#f-d').value = spEl.value === 'cricket' ? '10' : '45'; };
+          $('#f-x').onclick = function () { md.remove(); };
+          $('#f-ok').onclick = function () {
+            var b = this, a = gv('f-a'), c = gv('f-b'), sp = gv('f-sp'), d = parseInt(gv('f-d'), 10);
+            if (a === c) return SZ.toast('দুটি আলাদা টিম বাছুন', true); if (!d || d < 1) return SZ.toast('সময়/ওভার সঠিক দিন', true);
+            busy(b, function () {
+              return SZ.rpc('sz_friendly_container', { p_sport: sp }).then(function (tid) {
+                return q(T('matches').insert({ tournament_id: tid, stage: 'group', home_team_id: a, away_team_id: c, scheduled_at: gv('f-dt') ? new Date(gv('f-dt')).toISOString() : null, venue: gv('f-v') || null, state: sp === 'cricket' ? { overs: d } : { half_min: d } }).select().single());
+              }).then(function (m) { SZ.log('create_friendly', m.id); md.remove(); return SZ.loadBase().then(function () { SZ.toast('ম্যাচ তৈরি হয়েছে — এবার Line-up দিন'); tabFriendly(box); }); });
+            });
+          };
+        }).catch(SZ.fail);
+      };
+    }).catch(SZ.fail);
+  }
+
+  /* ----- announcements ----- */
+  function tabNews(box) {
+    q(T('sports_notifications').select('*').eq('kind', 'announcement').order('created_at', { ascending: false }).limit(30)).then(function (list) {
+      box.innerHTML = '<div class="ad-card"><h3>Sports News / Announcements</h3><p class="sz-note">এখানে লেখা Sports Zone হোমে “Sports News”-এ দেখাবে।</p><div class="sz-fg">' + field('a-t', 'শিরোনাম', '') + '<div class="sz-f"><label>বিস্তারিত (ঐচ্ছিক)</label><textarea class="sz-in" id="a-b" rows="3"></textarea></div></div><button class="sz-btn pri" id="a-ok">প্রকাশ করুন</button></div>' +
+        '<div class="ad-card" style="margin-top:12px"><div class="ad-list">' + (list.map(function (x) { return '<div><span><b>' + esc(x.title) + '</b><br><small class="sz-muted">' + SZ.fmtDT(x.created_at) + '</small></span><button class="sz-btn sm" data-an="' + x.id + '">মুছুন</button></div>'; }).join('') || '<div class="sz-muted">কোনো ঘোষণা নেই।</div>') + '</div></div>';
+      $('#a-ok').onclick = function () { var t = gv('a-t'); if (t.length < 2) return SZ.toast('শিরোনাম লিখুন', true); busy(this, function () { return q(T('sports_notifications').insert({ kind: 'announcement', title: t, body: ($('#a-b').value || '').trim() || null })).then(function () { SZ.log('announce', t); tabNews(box); }); }); };
+      SZ.$$('[data-an]', box).forEach(function (b) { b.onclick = function () { q(T('sports_notifications').delete().eq('id', b.getAttribute('data-an'))).then(function () { tabNews(box); }).catch(SZ.fail); }; });
+    }).catch(SZ.fail);
+  }
+
   /* ----- tournaments list + create ----- */
   function tabTours(box) {
-    var list = SZ.tours.map(function (t) { return '<div><span><b>' + esc(t.name) + '</b><br><small class="sz-muted">' + (t.sport === 'football' ? '⚽' : '🏏') + ' ' + t.format.replace('_', ' + ') + ' · ' + t.status + '</small></span><a class="sz-btn sm dark" href="#/admin/t/' + t.id + '">Manage</a></div>'; }).join('');
+    var list = SZ.realTours().map(function (t) { return '<div><span><b>' + esc(t.name) + '</b><br><small class="sz-muted">' + (t.sport === 'football' ? '⚽' : '🏏') + ' ' + t.format.replace('_', ' + ') + ' · ' + t.status + '</small></span><a class="sz-btn sm dark" href="#/admin/t/' + t.id + '">Manage</a></div>'; }).join('');
     box.innerHTML = '<div class="ad-card"><div class="sz-row sp"><h3>Tournaments</h3><button class="sz-btn pri sm" id="nt">+ নতুন টুর্নামেন্ট</button></div><div class="ad-list">' + (list || '<div class="sz-muted">কোনো টুর্নামেন্ট নেই।</div>') + '</div></div>';
     $('#nt').onclick = function () {
       var md = SZ.modal('<h3>নতুন টুর্নামেন্ট</h3><div class="sz-fg">' + field('n-name', 'নাম', '', 'text', 'placeholder="Inter-Department Football 2026"') + sel('n-sport', 'খেলা', [['football', '⚽ Football'], ['cricket', '🏏 Cricket']], 'football') +
@@ -456,9 +502,9 @@
         var h = '<a class="sz-back" href="#/admin">‹ Dashboard</a><div class="sz-pt"><h1>Line-up</h1><p>' + esc(SZ.tname(mt.home_team_id)) + ' vs ' + esc(SZ.tname(mt.away_team_id)) + ' · ' + SZ.fmtDT(mt.scheduled_at) + '</p></div>' +
           '<div class="ad-tabs">' + sides.map(function (s) { return '<button data-side="' + s + '" class="' + (s === cur ? 'on' : '') + '">' + esc(SZ.tname(s)) + (st.setup[s] && st.setup[s].published ? ' ✓' : '') + '</button>'; }).join('') + '</div>';
         if (fb) {
-          h += '<div class="ad-card"><div class="sz-row sp"><h3 style="margin:0">Formation</h3><select class="sz-in" id="fm" style="width:150px">' + Object.keys(FM).concat(['custom']).map(function (f) { return '<option' + (f === su.formation ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select></div>' +
-            '<p class="sz-note">পিচের ফাঁকা বৃত্তে ট্যাপ করে প্লেয়ার বসান। ' + (su.formation === 'custom' ? 'Custom ফর্মেশনে ৪-৪-২ লেআউট ব্যবহার হয়।' : '') + '</p>' +
-            SZ.pitch(rows, pls, su.formation === 'custom' ? '4-4-2' : su.formation, { pick: true }) + '<h4 class="sz-h4">সাবস্টিটিউট</h4><div class="ad-pick">' + pls.filter(function (p) { return !used[p.id] || !used[p.id].is_starter; }).map(function (p) { var z = used[p.id]; return '<label class="' + (z ? 'on' : '') + '"><input type="checkbox" data-sub="' + p.id + '" ' + (z ? 'checked' : '') + '> ' + (p.jersey != null ? '#' + p.jersey + ' ' : '') + esc(p.name) + '</label>'; }).join('') + '</div></div>';
+          h += '<div class="ad-card"><div class="sz-row sp"><h3 style="margin:0">Formation</h3><select class="sz-in" id="fm" style="width:150px">' + Object.keys(FM).concat(['custom']).map(function (f) { return '<option' + ((f === su.formation || (f === 'custom' && !FM[su.formation])) ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select></div>' +
+            '<p class="sz-note">পিচের ফাঁকা বৃত্তে ট্যাপ করে প্লেয়ার বসান। ' + (!FM[su.formation] ? 'Custom ফর্মেশন: ' + esc(fmOf(su.formation)) : '') + '</p>' +
+            SZ.pitch(rows, pls, fmOf(su.formation), { pick: true }) + '<h4 class="sz-h4">সাবস্টিটিউট</h4><div class="ad-pick">' + pls.filter(function (p) { return !used[p.id] || !used[p.id].is_starter; }).map(function (p) { var z = used[p.id]; return '<label class="' + (z ? 'on' : '') + '"><input type="checkbox" data-sub="' + p.id + '" ' + (z ? 'checked' : '') + '> ' + (p.jersey != null ? '#' + p.jersey + ' ' : '') + esc(p.name) + '</label>'; }).join('') + '</div></div>';
         } else {
           h += '<div class="ad-card"><h3>Playing XI (ব্যাটিং অর্ডার)</h3><div class="ad-pick">' + pls.map(function (p) { var z = used[p.id]; return '<label class="' + (z ? 'on' : '') + '"><input type="checkbox" data-xi="' + p.id + '" ' + (z ? 'checked' : '') + '> ' + (p.jersey != null ? '#' + p.jersey + ' ' : '') + esc(p.name) + ' <small>' + (p.cricket_role || '') + '</small></label>'; }).join('') + '</div>' +
             '<h4 class="sz-h4">ব্যাটিং অর্ডার ও রোল</h4><div class="ad-list">' + rows.slice().sort(function (a, b) { return (a.batting_order || 99) - (b.batting_order || 99); }).map(function (z, i) { var p = st.players.filter(function (x) { return x.id === z.player_id; })[0] || {}; return '<div><span><b>' + (i + 1) + '. ' + esc(p.name) + '</b></span><span class="sz-row"><button class="sz-btn sm" data-up="' + z.player_id + '">↑</button><button class="sz-btn sm' + (z.is_captain ? ' pri' : '') + '" data-cap="' + z.player_id + '">C</button><button class="sz-btn sm' + (z.is_vc ? ' pri' : '') + '" data-vc="' + z.player_id + '">VC</button><button class="sz-btn sm' + (z.is_wk ? ' pri' : '') + '" data-wk="' + z.player_id + '">WK</button></span></div>'; }).join('') + '</div></div>';
@@ -468,15 +514,15 @@
         SZ.$$('[data-side]', app).forEach(function (b) { b.onclick = function () { cur = b.getAttribute('data-side'); draw(); }; });
         var saveSetup = function (over) { return q(T('match_team_setup').upsert(Object.assign({ match_id: mid, team_id: cur, formation: su.formation, published: su.published }, over))).then(function (x) { st.setup[cur] = Object.assign({}, su, over); }); };
         var wrap = function (fn) { return function () { var a = arguments; return Promise.resolve().then(function () { return fn.apply(null, a); }).then(load).then(draw).catch(SZ.fail); }; };
-        var fm = $('#fm'); if (fm) fm.onchange = function () { saveSetup({ formation: fm.value }).then(draw).catch(SZ.fail); };
+        var fm = $('#fm'); if (fm) fm.onchange = function () { var v = fm.value; if (v === 'custom') { v = (prompt('Custom ফর্মেশন লিখুন (গোলকিপার বাদে মোট ১০ জন, যেমন 3-3-4 বা 4-1-4-1):', FM[su.formation] ? '4-4-2' : su.formation) || '').trim(); if (!okFm(v)) { SZ.toast('ফর্মেশনের মোট ১০ জন হতে হবে (যেমন 3-3-4)', true); return draw(); } } saveSetup({ formation: v }).then(draw).catch(SZ.fail); };
         SZ.$$('.sz-pp.pick', app).forEach(function (el) {
           el.onclick = function () {
             var slot = num(el.getAttribute('data-slot'), 0), exist = rows.filter(function (z) { return z.slot === slot && z.is_starter; })[0];
             var free = pls.filter(function (p) { return !used[p.id] || !used[p.id].is_starter; });
-            var md = SZ.modal('<h3>' + (SZ.slots(su.formation === 'custom' ? '4-4-2' : su.formation)[slot] || {}).pos + ' — প্লেয়ার বাছুন</h3><div class="ad-list">' + free.map(function (p) { return '<div><span><b>' + (p.jersey != null ? '#' + p.jersey + ' ' : '') + esc(p.name) + '</b> <small class="sz-muted">' + (p.position || '') + '</small></span><button class="sz-btn sm pri" data-pk="' + p.id + '">বসান</button></div>'; }).join('') + (exist ? '<div><span class="sz-muted">এই স্লট খালি করুন</span><button class="sz-btn sm red" id="pk-x">খালি</button><button class="sz-btn sm' + (exist.is_captain ? ' pri' : '') + '" id="pk-c">© ক্যাপ্টেন</button></div>' : '') + '</div>');
+            var md = SZ.modal('<h3>' + (SZ.slots(fmOf(su.formation))[slot] || {}).pos + ' — প্লেয়ার বাছুন</h3><div class="ad-list">' + free.map(function (p) { return '<div><span><b>' + (p.jersey != null ? '#' + p.jersey + ' ' : '') + esc(p.name) + '</b> <small class="sz-muted">' + (p.position || '') + '</small></span><button class="sz-btn sm pri" data-pk="' + p.id + '">বসান</button></div>'; }).join('') + (exist ? '<div><span class="sz-muted">এই স্লট খালি করুন</span><button class="sz-btn sm red" id="pk-x">খালি</button><button class="sz-btn sm' + (exist.is_captain ? ' pri' : '') + '" id="pk-c">© ক্যাপ্টেন</button></div>' : '') + '</div>');
             SZ.$$('[data-pk]', md).forEach(function (b) {
               b.onclick = wrap(function () {
-                md.remove(); var pid = b.getAttribute('data-pk'), p = pls.filter(function (x) { return x.id === pid; })[0], sp = SZ.slots(su.formation === 'custom' ? '4-4-2' : su.formation)[slot];
+                md.remove(); var pid = b.getAttribute('data-pk'), p = pls.filter(function (x) { return x.id === pid; })[0], sp = SZ.slots(fmOf(su.formation))[slot];
                 var ops = []; if (used[pid]) ops.push(q(T('match_lineups').delete().eq('id', used[pid].id))); if (exist) ops.push(q(T('match_lineups').delete().eq('id', exist.id)));
                 return Promise.all(ops).then(function () { return q(T('match_lineups').insert({ match_id: mid, team_id: cur, player_id: pid, is_starter: true, slot: slot, shirt_no: p.jersey, pos: sp && sp.pos, is_captain: false })); }).then(function () { return saveSetup({}); });
               });

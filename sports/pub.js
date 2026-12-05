@@ -6,7 +6,7 @@
   var $ = SZ.$, esc = SZ.esc;
 
   /* ---------- shared pieces ---------- */
-  var FORMS = { '4-3-3': 1, '4-4-2': 1, '4-2-3-1': 1, '3-5-2': 1 };
+  var FORMS = { '4-3-3': 1, '4-4-2': 1, '4-2-3-1': 1, '3-5-2': 1, '3-4-3': 1, '5-3-2': 1 };
   SZ.FORMS = Object.keys(FORMS);
   SZ.slots = function (f) {
     var rows = String(f || '4-4-2').split('-').map(Number).filter(function (n) { return n > 0; });
@@ -69,7 +69,7 @@
     return SZ.sb.from('match_reports').select('match_id,pdf_url,stage,verified').in('match_id', ids).then(SZ.ok).then(function (r) { var o = {}; (r || []).forEach(function (x) { o[x.match_id] = x; }); return o; });
   }
   SZ.resultCard = function (m, inn, rep) {
-    return '<div class="sz-rc">' + SZ.matchCard(m, inn) + '<div class="sz-rc-a"><a class="sz-lk" href="#/m/' + m.id + '">Match Details</a>' +
+    return '<div class="sz-rc">' + SZ.matchCard(m, inn) + '<div class="sz-rc-a"><a class="sz-lk" href="#/m/' + m.id + '">View scorecard</a>' +
       (rep && rep.pdf_url ? '<a class="sz-lk pdf" href="' + esc(rep.pdf_url) + '" target="_blank" rel="noopener" download>⬇ PDF Report</a>' : '<a class="sz-lk pdf" href="#/m/' + m.id + '" data-pdf="' + m.id + '">⬇ PDF Report</a>') + '</div></div>';
   };
   SZ.tourCard = function (t, counts) {
@@ -99,28 +99,26 @@
         SZ.fetchMatches(function (q) { return q.eq('status', 'scheduled').order('scheduled_at').limit(8); }),
         SZ.fetchMatches(function (q) { return q.eq('status', 'finished').order('finished_at', { ascending: false }).limit(8); }),
         SZ.sb.from('tournament_history').select('*').order('finalized_at', { ascending: false }).limit(6).then(SZ.ok),
-        tourCounts(), SZ.sb.from('sports_teams').select('*').order('name').limit(12).then(SZ.ok)
+        tourCounts(), SZ.sb.from('sports_teams').select('*').order('name').limit(12).then(SZ.ok),
+        SZ.sb.from('sports_notifications').select('*').eq('kind', 'announcement').order('created_at', { ascending: false }).limit(5).then(SZ.ok)
       ]).then(function (r) {
         if (!cur()) return;
-        var live = r[0], up = r[1], res = r[2], hist = r[3], cn = r[4], teams = r[5];
+        var live = r[0], up = r[1], res = r[2], hist = r[3], cn = r[4], teams = r[5], ann = r[6] || [];
         var ids = live.concat(up, res).map(function (x) { return x.id; });
         return Promise.all([SZ.innings(ids), reportsMap(res.map(function (x) { return x.id; })), live.length ? SZ.sb.from('match_events').select('*').in('match_id', live.map(function (x) { return x.id; })).then(SZ.ok) : []]).then(function (x) {
           if (!cur()) return; var inn = x[0], reps = x[1], evs = x[2] || [];
           var feat = SZ.settings.featured_match && live.filter(function (l) { return l.id === SZ.settings.featured_match; })[0] || live.filter(function (l) { return l.featured; })[0] || live[0];
-          var act = SZ.tours.filter(function (t) { return t.status === 'live' || t.status === 'registration' || t.status === 'draft' && false; });
-          var h = '<section class="sz-hero"><div class="sz-hero-in"><img class="sz-hero-logo" src="../logo.png" alt=""><span class="sz-eyebrow">Rajendra College</span><h1>SPORTS ZONE</h1><p>Every Match. Every Moment. One Sports Platform.</p>' +
-            '<div class="sz-hero-v"><span>⚽</span><span>🏏</span></div><div class="sz-hero-st">' + (act.length ? '<b>' + act.length + '</b> active tournament' + (act.length > 1 ? 's' : '') : 'কোনো সক্রিয় টুর্নামেন্ট নেই') + (live.length ? ' · <b class="lv">' + live.length + ' LIVE</b>' : '') + '</div><a class="sz-btn pri" href="#/tournaments">View Tournaments</a></div></section>';
-          if (feat) {
-            var ck = (SZ.tour(feat.tournament_id) || {}).sport === 'cricket';
-            h += '<section class="sz-sec"><div class="sz-sh"><h2><i class="sz-dot"></i>LIVE NOW</h2></div><a class="sz-feat ' + (ck ? 'ck' : 'fb') + '" href="#/m/' + feat.id + '"><div class="sz-feat-t">' + esc((SZ.tour(feat.tournament_id) || {}).name || '') + ' · ' + (SZ.STAGE[feat.stage] || '') + '</div>' +
-              '<div class="sz-feat-b"><div>' + SZ.logo(feat.home_team_id, 'xl') + '<b>' + esc(SZ.tname(feat.home_team_id, 1)) + '</b><small>' + esc(SZ.tname(feat.home_team_id)) + '</small></div><div class="sz-feat-s">' + (ck ? SZ.cricketLine(feat, inn) : '<span class="sz-num xl">' + feat.home_score + ' - ' + feat.away_score + '</span>') + '</div><div>' + SZ.logo(feat.away_team_id, 'xl') + '<b>' + esc(SZ.tname(feat.away_team_id, 1)) + '</b><small>' + esc(SZ.tname(feat.away_team_id)) + '</small></div></div>' +
-              '<div class="sz-feat-f"><span>' + (ck ? SZ.period(feat) : '<b data-clock="' + feat.id + '">' + SZ.clockTxt(feat) + '</b> | ' + SZ.period(feat)) + '</span>' + (latestEvent(feat.id, evs) ? '<span>Latest: ' + latestEvent(feat.id, evs) + '</span>' : '') + '</div><span class="sz-btn pri">VIEW LIVE MATCH</span></a>' +
-              (live.length > 1 ? '<div class="sz-grid sm">' + live.filter(function (l) { return l.id !== feat.id; }).map(function (l) { return SZ.matchCard(l, inn); }).join('') + '</div>' : '') + '</section>';
-          }
-          h += sec('up', 'Upcoming Matches', up.length ? '<div class="sz-grid">' + up.map(function (u) { return '<div class="sz-up">' + SZ.matchCard(u, inn) + '<div class="sz-up-c">⏱ ' + (u.scheduled_at ? cdown(u.scheduled_at) : 'সময় ঠিক হয়নি') + '</div></div>'; }).join('') + '</div>' : empty('আপাতত কোনো আসন্ন ম্যাচ নেই।'), '<a class="sz-more" href="#/matches">সব ম্যাচ ›</a>');
-          h += sec('res', 'Recent Results', res.length ? '<div class="sz-grid">' + res.map(function (x) { return SZ.resultCard(x, inn, reps[x.id]); }).join('') + '</div>' : empty('এখনো কোনো ম্যাচ শেষ হয়নি।'), '<a class="sz-more" href="#/results">সব ফলাফল ›</a>');
-          var tl = SZ.tours.filter(function (t) { return t.status !== 'archived' && t.status !== 'draft'; });
+          var act = SZ.realTours().filter(function (t) { return t.status === 'live' || t.status === 'registration'; });
+          var real = SZ.realTours();
+          var tile = function (sp, ic, nm) { var n = real.filter(function (t) { return t.sport === sp && (t.status === 'live' || t.status === 'registration'); }).length, lv = live.filter(function (q) { return SZ.sportOf(q) === sp; }).length;
+            return '<a class="sz-sp-t ' + sp + '" href="#/sport/' + sp + '"><span class="ic">' + ic + '</span><div><b>' + nm + '</b><small>' + n + ' active tournament' + (n !== 1 ? 's' : '') + '</small></div>' + (lv ? '<em class="lv"><i></i>' + lv + ' LIVE</em>' : '<em>›</em>') + '</a>'; };
+          var h = '<div class="sz-sptiles">' + tile('cricket', '🏏', 'Cricket') + tile('football', '⚽', 'Football') + '</div>';
+          if (live.length) { var fv = SZ.settings.featured_match && live.filter(function (l) { return l.id === SZ.settings.featured_match; })[0] || live.filter(function (l) { return l.featured; })[0] || live[0]; h += sec('live', '<i class="sz-dot"></i>Live Now', SZ.matchCard(fv, inn, { big: 1 }) + (live.length > 1 ? '<div class="sz-rows">' + live.filter(function (l) { return l !== fv; }).map(function (l) { return SZ.matchCard(l, inn); }).join('') + '</div>' : '')); }
+          h += sec('up', 'Upcoming Matches', up.length ? '<div class="sz-rows">' + up.map(function (u) { return SZ.matchCard(u, inn); }).join('') + '</div>' : empty('আপাতত কোনো আসন্ন ম্যাচ নেই।'), '<a class="sz-more" href="#/matches">সব ম্যাচ ›</a>');
+          h += sec('res', 'Recent Results', res.length ? '<div class="sz-rows">' + res.map(function (x) { return SZ.resultCard(x, inn, reps[x.id]); }).join('') + '</div>' : empty('এখনো কোনো ম্যাচ শেষ হয়নি।'), '<a class="sz-more" href="#/results">সব ফলাফল ›</a>');
+          var tl = SZ.realTours().filter(function (t) { return t.status !== 'archived' && t.status !== 'draft'; });
           h += sec('tour', 'Active Tournaments', tl.length ? '<div class="sz-grid t">' + tl.slice(0, 6).map(function (t) { return SZ.tourCard(t, cn[t.id]); }).join('') + '</div>' : empty('কোনো টুর্নামেন্ট এখনো প্রকাশিত হয়নি।'), '<a class="sz-more" href="#/tournaments">সব টুর্নামেন্ট ›</a>');
+          if (ann.length) h += sec('news', 'Sports News', '<div class="sz-news">' + ann.map(function (x) { return '<div class="sz-nw"><b>' + esc(x.title) + '</b>' + (x.body ? '<p>' + esc(x.body).replace(/\n/g, '<br>') + '</p>' : '') + '<small>' + SZ.fmtDT(x.created_at) + '</small></div>'; }).join('') + '</div>');
           h += sec('teams', 'Teams', teams.length ? '<div class="sz-teams">' + teams.map(function (t) { return '<a class="sz-team" href="#/team/' + t.id + '">' + SZ.logo(t.id, 'lg') + '<b>' + esc(t.name) + '</b><small>' + esc(t.dept || '') + '</small></a>'; }).join('') + '</div>' : empty('টিম প্রোফাইল শীঘ্রই আসছে।'), '<a class="sz-more" href="#/teams">সব টিম ›</a>');
           h += sec('champ', 'Previous Champions', hist.length ? '<div class="sz-grid t">' + hist.map(function (x) { return '<a class="sz-champ" href="#/archive"><span>🏆</span><div><b>' + esc(SZ.tname(x.champion_team_id)) + '</b><small>' + esc(x.name) + ' · ' + (x.year || '') + '</small><em>Runner-up: ' + esc(SZ.tname(x.runner_up_team_id)) + (x.final_score ? ' · Final ' + esc(x.final_score) : '') + '</em></div></a>'; }).join('') + '</div>' : empty('এখনো কোনো টুর্নামেন্ট শেষ হয়নি।'));
           h += sec('arch', 'Sports Archive', '<a class="sz-arch" href="#/archive"><span>🗂️</span><div><b>পুরোনো টুর্নামেন্ট ও ম্যাচ রিপোর্ট</b><small>PDF রিপোর্টসহ সব ইতিহাস এক জায়গায়</small></div><i>›</i></a>');
@@ -141,9 +139,29 @@
   };
 
   /* ================= TOURNAMENTS ================= */
+  /* ---------- Cricket / Football section ---------- */
+  SZ.route(/^\/sport\/(cricket|football)$/, function (mm, app, cur) {
+    var sp = mm[1], ic = sp === 'cricket' ? '🏏' : '⚽', nm = sp === 'cricket' ? 'Cricket' : 'Football';
+    var load = function () {
+      return Promise.all([SZ.fetchMatches(function (q) { return q.in('status', ['live', 'paused', 'ht', 'pens', 'innings_break']).order('scheduled_at'); }),
+        SZ.fetchMatches(function (q) { return q.eq('status', 'scheduled').order('scheduled_at').limit(60); }), SZ.fetchMatches(function (q) { return q.eq('status', 'finished').order('finished_at', { ascending: false }).limit(60); })]).then(function (r) {
+        if (!cur()) return; var f = function (a) { return a.filter(function (q) { return SZ.sportOf(q) === sp; }); }, live = f(r[0]), up = f(r[1]).slice(0, 10), res = f(r[2]).slice(0, 10);
+        return Promise.all([SZ.innings(live.concat(up, res).map(function (q) { return q.id; })), reportsMap(res.map(function (x) { return x.id; }))]).then(function (x) {
+          if (!cur()) return; var inn = x[0], reps = x[1], tl = SZ.realTours().filter(function (t) { return t.sport === sp && t.status !== 'archived' && t.status !== 'draft'; });
+          var h = '<div class="sz-pt sp-h ' + sp + '"><h1><span>' + ic + '</span> ' + nm + '</h1><small>' + tl.length + ' tournament' + (tl.length !== 1 ? 's' : '') + ' · ' + live.length + ' live</small></div>';
+          if (live.length) { var fv = SZ.settings.featured_match && live.filter(function (l) { return l.id === SZ.settings.featured_match; })[0] || live.filter(function (l) { return l.featured; })[0] || live[0]; h += sec('live', '<i class="sz-dot"></i>Live Now', SZ.matchCard(fv, inn, { big: 1 }) + (live.length > 1 ? '<div class="sz-rows">' + live.filter(function (l) { return l !== fv; }).map(function (l) { return SZ.matchCard(l, inn); }).join('') + '</div>' : '')); }
+          h += sec('up', 'Upcoming Matches', up.length ? '<div class="sz-rows">' + up.map(function (u) { return SZ.matchCard(u, inn); }).join('') + '</div>' : empty('কোনো আসন্ন ম্যাচ নেই।'));
+          h += sec('res', 'Recent Results', res.length ? '<div class="sz-rows">' + res.map(function (q) { return SZ.resultCard(q, inn, reps[q.id]); }).join('') + '</div>' : empty('এখনো কোনো ফলাফল নেই।'), '<a class="sz-more" href="#/results">View All Results ›</a>');
+          h += sec('tour', 'Tournaments', tl.length ? '<div class="sz-grid t">' + tl.map(function (t) { return SZ.tourCard(t, {}); }).join('') + '</div>' : empty('কোনো টুর্নামেন্ট নেই।'));
+          window.__szMatches = {}; live.concat(up, res).forEach(function (q) { window.__szMatches[q.id] = q; }); app.innerHTML = h; SZ.runCd();
+        });
+      });
+    };
+    return load().then(function () { SZ.live([{ table: 'matches' }, { table: 'cricket_innings' }], function () { if (cur()) load(); }); SZ.tick(function () { return window.__szMatches || {}; }); });
+  });
   SZ.route(/^\/tournaments$/, function (m, app) {
     return tourCounts().then(function (cn) {
-      var f = function (s) { return SZ.tours.filter(function (t) { return s.indexOf(t.status) >= 0; }); };
+      var f = function (s) { return SZ.realTours().filter(function (t) { return s.indexOf(t.status) >= 0; }); };
       var blk = function (title, list) { return list.length ? sec(title.toLowerCase(), title, '<div class="sz-grid t">' + list.map(function (t) { return SZ.tourCard(t, cn[t.id]); }).join('') + '</div>') : ''; };
       app.innerHTML = '<div class="sz-pt"><h1>Tournaments</h1><p>ফুটবল ও ক্রিকেট — সব টুর্নামেন্ট</p></div>' + (blk('Live & Upcoming', f(['live', 'registration'])) + blk('Finished', f(['finished'])) + blk('Archived', f(['archived'])) || empty('কোনো টুর্নামেন্ট নেই।'));
     });
