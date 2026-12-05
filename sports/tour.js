@@ -232,7 +232,7 @@
       } else {
         var ins = cache.inn.filter(function (i) { return !i.is_super_over; });
         var sc2 = function (tid) { var i = ins.filter(function (x) { return x.batting_team_id === tid; })[0]; return i ? '<b>' + i.runs + '/' + i.wickets + '</b><small>(' + SZ.overs(i.legal_balls) + ')</small>' : '<small>Yet to bat</small>'; };
-        head += side(m.home_team_id) + '<div class="sz-bsc ck2"><div class="sc2"><div class="l">' + sc2(m.home_team_id) + '</div><div class="r">' + sc2(m.away_team_id) + '</div></div><div class="sz-bst">' + SZ.period(m) + '</div></div>' + side(m.away_team_id);
+        head += side(m.home_team_id) + '<div class="sz-bsc ck2"><div class="sc2"><div class="l">' + sc2(m.home_team_id) + '</div><i class="vs">vs</i><div class="r">' + sc2(m.away_team_id) + '</div></div><div class="sz-bst">' + SZ.period(m) + '</div></div>' + side(m.away_team_id);
       }
       head += '</div>';
       var extra = '';
