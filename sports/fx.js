@@ -175,7 +175,8 @@
     '.sbi{animation:sbi 3s both}@keyframes sbi{0%,10%{transform:translateY(40px);opacity:0}28%,100%{transform:none;opacity:1}}' +
     '.sbp{animation:sbp .9s ease-in-out infinite alternate}@keyframes sbp{to{transform:translateY(var(--y))}}' +
     '@media (prefers-reduced-motion:reduce){.fxs *{animation-duration:.01s!important}}';
-  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var st = document.createElement('style'); st.textContent = css + '.fxs-e,.fxs-svg text,.fxs-svg tspan{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}'; document.head.appendChild(st);
+  if (!document.getElementById('szfx-noto')) { var lk = document.createElement('link'); lk.id = 'szfx-noto'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap'; document.head.appendChild(lk); }
 
   var S = function (inner) { return '<svg class="fxs-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' + inner + '</svg>'; };
   var ballC = '<circle r="9" fill="#c62828" stroke="#6d1010" stroke-width="1.5"/><path d="M-7.5 -3.5 Q0 -8 7.5 -3.5 M-7.5 3.5 Q0 8 7.5 3.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 2"/><ellipse cx="-3" cy="-4" rx="3" ry="2" fill="#fff" opacity=".35"/>';
