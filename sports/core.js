@@ -37,6 +37,10 @@
   };
   SZ.team = function (id) { return SZ.teams[id] || { id: id, name: id ? 'Team' : 'TBD', short_name: id ? '' : 'TBD', color: '#92999B' }; };
   SZ.tour = function (id) { for (var i = 0; i < SZ.tours.length; i++) if (SZ.tours[i].id === id) return SZ.tours[i]; return null; };
+  SZ.isFriendlyT = function (t) { return !!(t && t.config && t.config.friendly); };
+  SZ.realTours = function () { return SZ.tours.filter(function (t) { return !SZ.isFriendlyT(t); }); };
+  SZ.sportOf = function (m) { return (SZ.tour(m.tournament_id) || {}).sport; };
+  SZ.isFriendly = function (m) { return SZ.isFriendlyT(SZ.tour(m.tournament_id)); };
   SZ.tourBySlug = function (s) { for (var i = 0; i < SZ.tours.length; i++) if (SZ.tours[i].slug === s) return SZ.tours[i]; return null; };
   SZ.logo = function (id, cls) {
     var t = SZ.team(id), c = cls || '';
@@ -73,7 +77,22 @@
     return SZ.sb.from('cricket_innings').select('*').in('match_id', ids).order('innings_no').then(SZ.ok);
   };
   /* one-line score text for a match: football "2 - 1", cricket "120/4 (9.2)" per side */
+  /* compact one-line match row (default). Pass {big:1} for the large card (used for the featured live match). */
   SZ.matchCard = function (m, inn, opt) {
+    opt = opt || {}; if (opt.big) return SZ.matchBig(m, inn, opt);
+    var t = SZ.tour(m.tournament_id) || {}, ck = t.sport === 'cricket', live = SZ.isLive(m), h = SZ.team(m.home_team_id), a = SZ.team(m.away_team_id), E = SZ.esc;
+    var sc = function (tid, goals) { if (m.status === 'scheduled') return ''; if (!ck) return goals;
+      var is = (inn || []).filter(function (i) { return i.match_id === m.id && i.batting_team_id === tid && !i.is_super_over; })[0]; return is ? is.runs + '/' + is.wickets : '–'; };
+    var win = m.status === 'finished' && m.winner_team_id, fr = SZ.isFriendlyT(t);
+    var meta = m.status === 'scheduled' ? '<span>' + SZ.fmtDT(m.scheduled_at) + '</span>' : (live ? SZ.badge(m) + (ck ? '' : '<span><span data-clock="' + m.id + '">' + SZ.clockTxt(m) + '</span></span>') : '<span>' + (m.status === 'finished' ? 'FT' : (SZ.period(m) || '')) + '</span>');
+    var sub = m.status === 'finished' ? SZ.resultText(m, t) : (ck && live ? SZ.period(m) : '');
+    return '<a class="sz-mr ' + (ck ? 'ck' : 'fb') + (live ? ' is-live' : '') + '" href="#/m/' + m.id + '" data-mid="' + m.id + '">' +
+      '<span class="mr-t' + (win && m.winner_team_id === m.home_team_id ? ' w' : '') + '">' + SZ.logo(m.home_team_id, 'mini') + '<b>' + E(h.short_name || h.name) + '</b></span>' +
+      '<span class="mr-s">' + (m.status === 'scheduled' ? '<i>vs</i>' : '<b>' + sc(m.home_team_id, m.home_score) + '</b><i>-</i><b>' + sc(m.away_team_id, m.away_score) + '</b>') + '</span>' +
+      '<span class="mr-t r' + (win && m.winner_team_id === m.away_team_id ? ' w' : '') + '"><b>' + E(a.short_name || a.name) + '</b>' + SZ.logo(m.away_team_id, 'mini') + '</span>' +
+      '<span class="mr-m">' + (fr ? '<em class="fr">FRIENDLY</em>' : '') + meta + '</span>' + (sub ? '<span class="mr-f">' + E(sub) + '</span>' : '') + '</a>';
+  };
+  SZ.matchBig = function (m, inn, opt) {
     opt = opt || {}; var t = SZ.tour(m.tournament_id) || {}, ck = t.sport === 'cricket', sc;
     var h = SZ.team(m.home_team_id), a = SZ.team(m.away_team_id), live = SZ.isLive(m);
     var side = function (tid, goals) {
@@ -85,7 +104,7 @@
     var foot = m.status === 'scheduled' ? SZ.fmtDT(m.scheduled_at) + (m.venue ? ' · ' + SZ.esc(m.venue) : '') :
       (m.status === 'finished' ? SZ.resultText(m, t) : (ck ? SZ.period(m) : (m.status === 'live' ? '<span data-clock="' + m.id + '">' + SZ.clockTxt(m) + '</span> · ' : '') + SZ.period(m)));
     return '<a class="sz-mc ' + (ck ? 'ck' : 'fb') + (live ? ' is-live' : '') + (opt.cls ? ' ' + opt.cls : '') + '" href="#/m/' + m.id + '" data-mid="' + m.id + '">' +
-      '<div class="sz-mc-h"><span>' + SZ.esc(t.name || '') + ' · ' + (SZ.STAGE[m.stage] || '') + '</span>' + SZ.badge(m) + '</div>' +
+      '<div class="sz-mc-h"><span>' + (SZ.isFriendlyT(t) ? '<b class="sz-fr">FRIENDLY</b>' : SZ.esc(t.name || '') + ' · ' + (SZ.STAGE[m.stage] || '')) + '</span>' + SZ.badge(m) + '</div>' +
       '<div class="sz-mc-b"><div class="sz-side">' + SZ.logo(m.home_team_id, 'mini') + '<span>' + SZ.esc(h.short_name || h.name) + '</span></div>' +
       '<div class="sz-sc">' + side(m.home_team_id, m.home_score) + mid + (m.status === 'scheduled' ? '' : '<i>-</i>') + side(m.away_team_id, m.away_score) + '</div>' +
       '<div class="sz-side r">' + SZ.logo(m.away_team_id, 'mini') + '<span>' + SZ.esc(a.short_name || a.name) + '</span></div></div>' +
