@@ -115,3 +115,30 @@ body{background:var(--cr)}
 .sz-mc.is-live{margin-bottom:8px}
 .sz-sp-t{padding-right:12px}.sz-sp-t em.lv{position:absolute;top:7px;right:8px;margin:0}.sz-sp-t small{white-space:nowrap}
 .sz-rc-a .sz-lk,.sz-rc-a .sz-lk.pdf{border:0!important;background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;display:inline}
+/* ---------- compact Google-style match header ---------- */
+.sz-board{padding:10px 12px 10px!important;border-radius:16px!important}
+.sz-board-t{font-size:11px!important;margin-bottom:6px!important}
+.sz-board-b{grid-template-columns:auto 1fr auto!important;gap:6px!important}
+.sz-board .sz-bs{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px}
+.sz-board .sz-bs .sz-logo{width:44px!important;height:44px!important;border-width:2px!important;border-radius:12px!important;font-size:15px!important}
+.sz-board.fb .sz-bs .sz-logo{border-radius:50%!important}
+.sz-board .sz-bs b{font-size:13px!important;letter-spacing:.04em;line-height:1.1}
+.sz-bsc.ck2{width:100%}.sz-bsc .sc2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}
+.sc2 .l{text-align:left}.sc2 .r{text-align:right}.sc2 b{display:block;font-size:22px;font-weight:900;line-height:1.05;letter-spacing:-.01em}
+.sc2 small{display:block;font-size:11.5px;opacity:.8;font-weight:600}
+.sz-bsc .sz-num.xl{font-size:30px!important;padding:2px 12px!important}
+.sz-board .sz-bst{margin-top:4px!important;font-size:11.5px!important}
+.sz-board .sz-result{margin-top:7px!important;padding:5px 8px!important;font-size:12px!important}
+.sz-sit{margin-top:8px!important;padding:7px 9px!important;font-size:12.5px!important}
+/* ---------- compact banners / cards ---------- */
+.sz-tc-b{height:78px!important;padding:9px 11px!important}
+.sz-tc-b h3{font-size:15px!important}.sz-tc-b .sz-sp{top:8px!important;left:10px!important;padding:2px 9px!important;font-size:11px!important}
+.sz-tc-b .sz-tl{width:34px!important;height:34px!important;top:8px!important;right:10px!important}
+.sz-tc-f{padding:7px 11px!important;font-size:12.5px}
+.sz-tbanner{padding:11px 13px!important;border-radius:14px!important;margin-bottom:8px!important}
+.sz-tbanner h1{font-size:18px!important}.sz-tbanner p{font-size:12px!important;margin:2px 0 0!important}
+.sz-teams{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+.sz-team{padding:9px 6px!important;gap:3px}.sz-team .sz-logo{width:42px!important;height:42px!important;font-size:14px!important}.sz-team b{font-size:12px!important}
+.sz-sh h2,.sz-sec>.sz-sh h2{font-size:17px!important}
+.sz-arch,.sz-champ{padding:9px 11px!important}
+.sz-pt h1{font-size:22px!important}
