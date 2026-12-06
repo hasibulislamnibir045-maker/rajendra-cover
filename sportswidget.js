@@ -37,7 +37,7 @@
   var ovs = function (n) { return Math.floor(n / 6) + '.' + (n % 6); };
   var clk = function (m) { return Math.floor(((m.clock_sec || 0) + (m.clock_at ? (Date.now() - new Date(m.clock_at)) / 1000 : 0)) / 60); };
   var inn = function (m) { var a = INN.filter(function (x) { return x.match_id === m.id; }); return { all: a, live: a.filter(function (x) { return x.status === 'live'; })[0] || a[a.length - 1] }; };
-  function fx() { if (window.SZFX || window.__szfxLoading) return; window.__szfxLoading = 1; var s = document.createElement('script'); s.src = (inSZ ? '' : 'sports/') + 'fx.js?v=6'; document.head.appendChild(s); }
+  function fx() { if (window.SZFX || window.__szfxLoading) return; window.__szfxLoading = 1; var s = document.createElement('script'); s.src = (inSZ ? '' : 'sports/') + 'fx.js?v=7'; document.head.appendChild(s); }
   function place() {
     if (!pill || !pos) return; var w = pill.offsetWidth || 180, hh = pill.offsetHeight || 60;
     var x = Math.max(4, Math.min(window.innerWidth - w - 4, pos.x)), y = Math.max(4, Math.min(window.innerHeight - hh - 4, pos.y));

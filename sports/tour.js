@@ -240,10 +240,14 @@
       head += extra + situation(m, fb) + '</section>';
       var tabs = fb ? [['timeline', 'Timeline'], ['lineup', 'Line-up'], ['stats', 'Stats']] : [['score', 'Scorecard'], ['balls', 'Ball by Ball'], ['lineup', 'Playing XI']];
       if (!tabs.some(function (z) { return z[0] === tab; })) tab = tabs[0][0];
-      var h = head + '<div class="sz-tabs" id="mtabs">' + tabs.map(function (z) { return '<button data-t="' + z[0] + '" class="' + (tab === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div><div class="sz-tabc">' + body() + '</div>';
+      var hide = m.status === 'finished' && !(m.state || {}).show_details, adm = !!(SZ.roles && !SZ.roles.error && (SZ.roles.main || (SZ.roles.tournaments || []).indexOf(m.tournament_id) >= 0));
+      if (hide && !adm) { var y0 = window.scrollY; app.innerHTML = head; window.scrollTo(0, y0); return; }
+      var tg = (m.status === 'finished' && adm) ? '<div class="sz-card" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sz-muted" style="flex:1;min-width:180px">' + (hide ? 'পাবলিক শুধু স্কোর দেখছে। (আপনি এডমিন, তাই সব দেখছেন)' : 'বিস্তারিত সবাইকে দেখানো হচ্ছে।') + '</span><button class="sz-btn ' + (hide ? 'pri' : '') + '" id="tgdet">' + (hide ? '👁 বিস্তারিত দেখান' : '🙈 শুধু স্কোর রাখুন') + '</button></div>' : '';
+      var h = head + tg + '<div class="sz-tabs" id="mtabs">' + tabs.map(function (z) { return '<button data-t="' + z[0] + '" class="' + (tab === z[0] ? 'on' : '') + '">' + z[1] + '</button>'; }).join('') + '</div><div class="sz-tabc">' + body() + '</div>';
       h += '<div class="sz-mfoot">' + (m.status === 'finished' ? (cache.rep ? '<a class="sz-btn pri" href="' + esc(cache.rep.pdf_url) + '" target="_blank" rel="noopener" download>⬇ PDF Match Report</a>' : '<button class="sz-btn pri" id="mkpdf">⬇ PDF Match Report</button>') : '') + (SZ.user && SZ.roles && (SZ.roles.scorer || []).indexOf(m.id) >= 0 ? '<a class="sz-btn" href="#/score/' + m.id + '">Scorer Panel</a>' : '') + '</div>';
       var y = window.scrollY; app.innerHTML = h; window.scrollTo(0, y);
       SZ.$$('#mtabs button').forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-t'); draw(); }; });
+      var tgb = $('#tgdet'); if (tgb) tgb.onclick = function () { tgb.disabled = true; var ns = Object.assign({}, m.state || {}, { show_details: hide }); SZ.sb.from('matches').update({ state: ns }).eq('id', m.id).then(function (r) { if (r.error) { tgb.disabled = false; return SZ.fail(r.error); } m.state = ns; SZ.toast(hide ? 'বিস্তারিত দেখানো হচ্ছে' : 'শুধু স্কোর দেখানো হচ্ছে'); draw(); }); };
       var pb = $('#mkpdf'); if (pb) pb.onclick = function () { if (!SZ.reportPDF) return SZ.toast('PDF মডিউল লোড হয়নি', true); pb.disabled = true; pb.textContent = 'তৈরি হচ্ছে…'; SZ.reportPDF(m.id, { download: true }).then(function () { pb.disabled = false; pb.textContent = '⬇ PDF Match Report'; }, function (e) { pb.disabled = false; SZ.fail(e); }); };
     }
     function body() {
