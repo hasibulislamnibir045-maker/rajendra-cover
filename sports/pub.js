@@ -49,11 +49,11 @@
     var pm = {}; players.forEach(function (p) { pm[p.id] = p; });
     var srt = rows.slice().sort(function (a, b) { return (b.is_starter ? 1 : 0) - (a.is_starter ? 1 : 0) || (a.batting_order || 99) - (b.batting_order || 99); });
     var cap = srt.filter(function (r) { return r.is_captain; })[0];
-    return '<div class="sz-sq">' + srt.map(function (r) {
+    return '<div class="sz-vl">' + srt.map(function (r, i) {
       var p = pm[r.player_id] || {}, tag = r.is_captain ? '<u>C</u>' : (r.is_vc ? '<u>VC</u>' : '');
-      return '<div class="sq-p' + (r.is_starter ? '' : ' ex') + (r.is_captain ? ' cap' : '') + '">' + ckIcon(r, p) + tag +
-        '<div class="ph">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : '<b>' + esc(r.shirt_no || p.jersey || r.batting_order || '') + '</b>') + '</div>' +
-        '<span>' + esc(shortNm(p.name)) + '</span>' + (r.is_starter ? '' : '<small>12th / Bench</small>') + '</div>'; }).join('') + '</div>' +
+      return '<div class="vl-r' + (r.is_starter ? '' : ' ex') + (r.is_captain ? ' cap' : '') + '"><em class="n">' + (r.is_starter ? (r.batting_order || i + 1) : '–') + '</em>' +
+        '<div class="ph">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : '<b>' + esc(String(shortNm(p.name) || '?').charAt(0).toUpperCase()) + '</b>') + '</div>' +
+        '<div class="nm"><span>' + esc(p.name || '') + '</span>' + (r.is_starter ? '' : '<small>12th / Bench</small>') + '</div>' + tag + ckIcon(r, p) + '</div>'; }).join('') + '</div>' +
       '<p class="sz-sqk"><span>🏏 Batter</span><span>🧤 Keeper</span><span>🔴 Bowler</span><span><u>C</u> Captain</span></p>';
   };
   var empty = function (t) { return '<div class="sz-empty small">' + t + '</div>'; };
