@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rajendra Campus Travel</title>
 <meta name="description" content="One College. Many Departments. Endless Destinations. — Rajendra College Campus Travel: passport, embassies, tours and travel stamps.">
-<meta name="theme-color" content="#102A43">
+<meta name="theme-color" content="#102B45">
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../fonts/bangla.css">
-<link rel="stylesheet" href="travel.css?v=1">
+<link rel="stylesheet" href="travel.css?v=2"><link rel="stylesheet" href="tv2.css?v=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -21,8 +21,7 @@
 <header class="tr-top">
   <a class="tr-brand" href="#/"><img src="../logo.png" alt=""><span><b>Rajendra</b><small>CAMPUS TRAVEL</small></span></a>
   <nav class="tr-nav" id="nav">
-    <a href="#/" data-r="home">Home</a><a href="#/explore" data-r="explore">Explore Bangladesh</a><a href="#/tours" data-r="tours">Upcoming Tours</a>
-    <a href="#/departments" data-r="departments">Departments</a><a href="#/embassies" data-r="embassies">Embassies</a><a href="#/memories" data-r="memories">Travel Memories</a><a href="#/about" data-r="about">About</a>
+    <a href="#/" data-r="home">Home</a><a href="#/explore" data-r="explore">Explore</a><a href="#/tours" data-r="tours">Tours</a><a href="#/embassies" data-r="embassies">Embassies</a><a href="#/memories" data-r="memories">Memories</a><a href="#/leaderboard" data-r="leaderboard">Leaderboard</a><a href="#/about" data-r="about">About</a>
   </nav>
   <a class="tr-bell" id="bell" href="#/notifications" hidden title="Notifications">🔔<i id="bellN" hidden></i></a>
   <a class="tr-login" id="acct" href="#/login">Login</a>
@@ -32,13 +31,17 @@
 <footer class="tr-foot">
   <div class="tr-foot-in">
     <div><b>Rajendra Campus Travel</b><p>“One College. Many Departments. Endless Destinations.”<br><em>“Every Journey Deserves a Stamp.”</em></p></div>
-    <div><a href="#/tours">Upcoming Tours</a><a href="#/explore">Explore Bangladesh</a><a href="#/passport">My Passport</a><a href="../">← Student Hub</a></div>
+    <div><h5>Travel</h5><a href="#/explore">Explore Bangladesh</a><a href="#/tours">Upcoming Tours</a><a href="#/embassies">Embassies</a></div><div><h5>Community</h5><a href="#/memories">Memories</a><a href="#/leaderboard">Leaderboard</a><a href="#/about">About</a></div><div><h5>You</h5><a href="#/passport">My Passport</a><a href="#/me">Dashboard</a><a href="../">← Student Hub</a></div>
   </div>
   <small>The Campus Passport, Embassy, Visa and Immigration features are a fictional, entertainment-themed part of Rajendra College Campus Travel. They are not official government documents.</small>
 </footer>
+<nav class="tr-bn" id="bn"><a href="#/" data-b="home"><i>🏠</i>Home</a><a href="#/explore" data-b="explore"><i>🧭</i>Explore</a><a href="#/tours" data-b="tours"><i>🚌</i>Tours</a><a href="#/passport" data-b="passport"><i>🛂</i>Passport</a><a href="#/me" data-b="me"><i>👤</i>Me</a></nav>
 <div id="toast" class="tr-toast" role="status"></div>
 <script src="tcore.js?v=1"></script>
-<script src="tpub.js?v=1"></script>
+<script src="tart.js?v=1"></script>
+<script src="tv2.js?v=1"></script>
+<script src="tv3.js?v=1"></script>
+<script src="tpub.js?v=2"></script>
 <script src="tstu.js?v=1"></script>
 <script src="tadm.js?v=1"></script>
 <script src="tmgr.js?v=1"></script>

@@ -1,5 +1,5 @@
 /* Rajendra Campus Travel — premium passport-journal design system */
-:root{--navy:#102A43;--navy2:#1b3c5c;--green:#1F5D50;--gold:#C6A15B;--gold2:#e2c78f;--cream:#F6F3EC;--cream2:#ece6d8;--white:#fff;--ok:#23845B;--warn:#D69A35;--bad:#C94C4C;--ink:#14202c;--mut:#6a7686;--line:#e3dccb;--serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:Inter,'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;--r:14px}
+:root{--navy:#102B45;--navy2:#1b3c5c;--green:#174C43;--gold:#D6AD62;--gold2:#e2c78f;--cream:#F7F3E9;--cream2:#ece6d8;--white:#fff;--ok:#23845B;--warn:#D69A35;--bad:#C94C4C;--ink:#14202c;--mut:#6a7686;--line:#e3dccb;--serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:Inter,'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;--r:14px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
 a{color:var(--green);text-decoration:none}h1,h2,h3,h4{font-family:var(--serif);color:var(--navy);margin:0 0 .4em;line-height:1.2}
