@@ -20,7 +20,30 @@
       return { user_id: TR.user.id, full_name: v('pn'), photo_url: url, department_id: v('pd'), session: v('ps'), roll: v('pr'), mobile: v('pm') };
     });
   };
-  TR.passportCover = function () { return '<div class="pp-cover" style="margin:0 auto"><small>RAJENDRA COLLEGE</small><div class="em">🧭</div><b>CAMPUS<br>PASSPORT</b><i>Every Journey Deserves a Stamp</i></div>'; };
+  TR.coverSvg = function () {
+    var rays = ''; for (var i = 0; i < 16; i++) rays += '<line x1="0" y1="-52" x2="0" y2="-34" transform="rotate(' + (i * 22.5) + ')"/>';
+    var lau = function (sx) { var o = ''; for (var i = 0; i < 9; i++) { var a = 18 + i * 17; o += '<ellipse cx="0" cy="0" rx="3.6" ry="9" transform="scale(' + sx + ',1) rotate(' + (-a) + ') translate(0,-62) rotate(-28)"/>'; } return o; };
+    return '<svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg" class="pp-svg"><defs>' +
+      '<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17395c"/><stop offset=".55" stop-color="#102A43"/><stop offset="1" stop-color="#0a1d30"/></linearGradient>' +
+      '<linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1dca0"/><stop offset=".45" stop-color="#C6A15B"/><stop offset="1" stop-color="#8f6d2c"/></linearGradient>' +
+      '<pattern id="lt" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="none"/><circle cx="1.5" cy="1.5" r=".8" fill="#ffffff" opacity=".07"/><circle cx="4.5" cy="4.5" r=".7" fill="#000" opacity=".16"/></pattern>' +
+      '<radialGradient id="sh" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>' +
+      '<filter id="em" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="1" stdDeviation=".5" flood-color="#000" flood-opacity=".6"/></filter></defs>' +
+      '<rect width="300" height="420" rx="14" fill="url(#lg)"/><rect width="300" height="420" rx="14" fill="url(#lt)"/><rect width="300" height="420" rx="14" fill="url(#sh)"/>' +
+      '<rect x="0" y="0" width="22" height="420" rx="14" fill="#000" opacity=".28"/><rect x="21" y="0" width="2" height="420" fill="#000" opacity=".4"/><rect x="23" y="0" width="1.5" height="420" fill="#fff" opacity=".12"/>' +
+      '<g fill="none" stroke="url(#gf)" filter="url(#em)"><rect x="38" y="20" width="244" height="380" rx="6" stroke-width="1.6"/><rect x="45" y="27" width="230" height="366" rx="4" stroke-width=".7"/></g>' +
+      '<g filter="url(#em)" fill="url(#gf)" text-anchor="middle" font-family="Georgia,serif">' +
+      '<text x="160" y="62" font-size="11" letter-spacing="5">RAJENDRA COLLEGE</text><text x="160" y="77" font-size="7.5" letter-spacing="3" opacity=".85">FARIDPUR · BANGLADESH</text>' +
+      '<text x="160" y="118" font-size="26" letter-spacing="7" font-weight="700">CAMPUS</text><text x="160" y="146" font-size="26" letter-spacing="7" font-weight="700">PASSPORT</text>' +
+      '<text x="160" y="164" font-size="8" letter-spacing="3.5" opacity=".9">PASSEPORT · PASAPORTE · پاسپورٹ</text></g>' +
+      '<g transform="translate(160 255)" filter="url(#em)"><g fill="url(#gf)">' + lau(1) + lau(-1) + '</g>' +
+      '<circle r="31" fill="none" stroke="url(#gf)" stroke-width="2"/><circle r="26" fill="none" stroke="url(#gf)" stroke-width=".7"/><g stroke="url(#gf)" stroke-width="1.4">' + rays + '</g>' +
+      '<path d="M0 -30 L6 0 L0 30 L-6 0Z M-30 0 L0 -6 L30 0 L0 6Z" fill="url(#gf)" opacity=".95"/><circle r="4.5" fill="#102A43" stroke="url(#gf)" stroke-width="1.5"/></g>' +
+      '<g filter="url(#em)" fill="url(#gf)" text-anchor="middle" font-family="Georgia,serif"><text x="160" y="337" font-size="7.5" letter-spacing="3" opacity=".9">EVERY JOURNEY DESERVES A STAMP</text></g>' +
+      '<g transform="translate(160 365)" filter="url(#em)" fill="none" stroke="url(#gf)" stroke-width="1.5"><rect x="-14" y="-10" width="28" height="20" rx="4"/><path d="M-14 -3H14M-14 3H14M-4 -10V10M4 -10V10" stroke-width=".9"/><circle cx="0" cy="0" r="3.2" fill="url(#gf)" stroke="none" opacity=".0"/></g>' +
+      '</svg>';
+  };
+  TR.passportCover = function () { return '<div class="pp-cover" style="margin:0 auto">' + TR.coverSvg() + '</div>'; };
   TR.identityPage = function (p) {
     var d = TR.dept(p.department_id) || {};
     return '<div class="pp-page"><div class="pp-hd"><span>RAJENDRA COLLEGE</span><span>CAMPUS PASSPORT</span></div><div class="pp-id"><div class="ph" style="' + (p.photo_url ? 'background-image:url(' + esc(p.photo_url) + ')' : '') + '">' + (p.photo_url ? '' : '👤') + '</div><dl>' +
