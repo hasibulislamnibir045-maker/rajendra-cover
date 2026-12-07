@@ -4,10 +4,10 @@
   TR.route(/^\/scanner$/, function (m, app, alive) {
     if (TR.need(app)) return;
     return TR.sb.from('tr_scanners').select('*').eq('user_id', TR.user.id).eq('active', true).then(TR.ok).then(function (mine) {
-      var q = TR.isEmb() ? TR.q('tr_tours').select('id,title,embassy_id').in('status', ['published', 'completed']).order('dep_date', { ascending: false }) : TR.q('tr_tours').select('id,title,embassy_id').in('id', mine.map(function (s) { return s.tour_id; }).concat(['00000000-0000-0000-0000-000000000000']));
+      var q = TR.isEmb() ? TR.q('tr_tours').select('id,title,embassy_id').in('status', ['published', 'completed']).order('dep_date', { ascending: false }) : TR.q('tr_tours').select('id,title,embassy_id').in('id', mine.map(function (s) { return s.tour_id; }).concat(((TR.roles && TR.roles.tours) || []).filter(function (x) { return x.role !== 'finance'; }).map(function (x) { return x.tour; })).concat(['00000000-0000-0000-0000-000000000000']));
       return q.then(TR.ok).then(function (tours) {
         if (!alive()) return;
-        tours = tours.filter(function (t) { return TR.isMain() || mine.some(function (s) { return s.tour_id === t.id; }) || (TR.roles.embassies || []).indexOf(t.embassy_id) >= 0; });
+        tours = tours.filter(function (t) { return TR.isMain() || mine.some(function (s) { return s.tour_id === t.id; }) || TR.tourRoles(t.id).some(function (r) { return r !== 'finance'; }) || (TR.roles.embassies || []).indexOf(t.embassy_id) >= 0; });
         if (!tours.length) { app.innerHTML = '<div class="tr-narrow"><div class="tr-card"><h2>Scanner</h2><p class="tr-mut">You are not assigned as a scanner manager for any tour.</p></div></div>'; return; }
         var tid = sessionStorage.getItem('tr_stour'); if (!tours.some(function (t) { return t.id === tid; })) tid = tours[0].id;
         var stages = [], sid = null, qk = 'tr_offq', scanner = null, busy = false, last = {}, recent = [], cam = null, running = false;

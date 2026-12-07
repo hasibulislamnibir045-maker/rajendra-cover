@@ -97,7 +97,8 @@
   TR.name = function () { return (TR.passport && TR.passport.full_name) || (TR.user && ((TR.user.user_metadata && (TR.user.user_metadata.full_name || TR.user.user_metadata.name)) || (TR.user.email || '').split('@')[0])) || ''; };
   TR.isMain = function () { return !!(TR.roles && TR.roles.main); };
   TR.isEmb = function () { return !!(TR.roles && (TR.roles.main || (TR.roles.embassies || []).length)); };
-  TR.isScanner = function () { return !!(TR.roles && (TR.roles.scanner || []).length); };
+  TR.tourRoles = function (tid) { return ((TR.roles && TR.roles.tours) || []).filter(function (x) { return !tid || x.tour === tid; }).map(function (x) { return x.role; }); };
+  TR.isScanner = function () { return !!(TR.roles && ((TR.roles.scanner || []).length || TR.tourRoles().some(function (r) { return r === 'coordinator' || r === 'organizer'; }))); };
   TR.loadBase = function () {
     return Promise.all([TR.q('tr_departments').select('*').order('name').then(TR.ok), TR.q('tr_embassies').select('*').then(TR.ok)]).then(function (r) { TR.depts = r[0] || []; TR.embs = r[1] || []; });
   };
@@ -123,6 +124,7 @@
     var h = location.hash.replace(/^#/, '') || '/', n = ++seq;
     TR.cleanups.splice(0).forEach(function (f) { try { f(); } catch (e) {} });
     $('#nav').classList.remove('open'); $('#burger').setAttribute('aria-expanded', 'false');
+    TR.$$('#bn a').forEach(function (a) { var b = a.getAttribute('data-b'); a.classList.toggle('on', (b === 'home' && h === '/') || (b !== 'home' && h.indexOf('/' + b) === 0) || (b === 'tours' && /^\/(tour|manage)\//.test(h))); });
     TR.$$('#nav a').forEach(function (a) { var r = a.getAttribute('data-r'); a.classList.toggle('on', (r === 'home' && h === '/') || (r !== 'home' && h.indexOf('/' + r) === 0) || (r === 'tours' && /^\/tour\//.test(h))); });
     var app = $('#app'); window.scrollTo(0, 0);
     for (var i = 0; i < TR.routes.length; i++) {
