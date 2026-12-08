@@ -54,3 +54,27 @@ Ctrl+F5 দিন; SQL চালানো হয়েছে কিনা দে
 - **Tour Organizer:** পুরো ট্যুর ম্যানেজ
 - **Finance Manager:** শুধু পেমেন্ট যাচাই ও ফিনান্স
 - **Travel Coordinator:** সিট, টিকিট, উপস্থিতি, স্ক্যানার
+
+---
+
+## নতুন: Control Center, Passport Studio, Embassy Dashboard (migration 0012)
+
+**আগে Supabase SQL Editor-এ `0012_travel_cms.sql` চালান** (0010, 0011-এর পর; বারবার চালালে সমস্যা নেই)।
+
+### Super Admin Control Center (`#/admin`)
+- বাম sidebar (ছোট/বড় করা যায়), উপরে search (Ctrl+K), 🔔 pending approval, profile menu।
+- **Dashboard**: KPI, chart, pending approvals (এক ক্লিকে Approve), activity, quick actions। "Customize widgets" দিয়ে widget উপর-নিচ/লুকানো — ডাটাবেসে সেভ হয়।
+- **Website Content / Theme Studio / Navigation / Homepage Sections**: নাম, লোগো, রং, ফন্ট, মেনু, হোমের প্রতিটি section (দেখানো/লুকানো, ক্রম বদল, লেখা, ছবি আপলোড, নতুন banner)। **Save draft → Preview → Publish**। প্রতি Publish-এ version জমে; Versions থেকে Restore করা যায়।
+- **Passport Studio**: কভারের রং/লোগো/ছবি/লেখা, কাগজ, ফন্ট, watermark (জল ছাপ), ১০ পাতার নাম/বন্ধ/ব্যাকগ্রাউন্ড। Live preview (একক পাতা / spread / পুরো বই)। ছবি আপলোড করলে নিজে থেকে ফ্রেমে বসে যায়। ডিজাইন বদলালে স্টুডেন্টের ডাটা বদলায় না।
+- **Embassy Accounts**: আবেদন Approve/Reject, Suspend/Reactivate, Admin যোগ। **Roles & Permissions**: Finance/Coordinator/Organizer কী পারবে তা টগল (ডাটাবেসে বলবৎ)। **Notification Center**: সবাইকে/Embassy-কে নোটিফিকেশন। Passports & Renewals, Students, Tours, Destinations, Payments, Analytics, Audit Logs, Versions।
+- Visa/Stamp/Ticket/Certificate/ID Studio — পরের আপডেটে (এখন আগের টেমপ্লেট কাজ করছে)।
+
+### ১০ পাতার Digital Passport
+কভারে কলেজ লোগো, PASSPORT, RAJENDRA COLLEGE, নিচে "entertainment only" লাইন। ডেস্কটপে দুই পাতার spread, মোবাইলে এক পাতা + swipe, page-turn অ্যানিমেশন। পাতা: ১ Identity, ২ Personal, ৩ Authorization, ৪ Visa, ৫ History, ৬ Stamps, ৭ Memories, ৮ Achievements, ৯ Certificates, ১০ Summary।
+- প্রতিটি ট্যুরের জন্য Stamp পাতায় একটি সারি, ৫টি seal: Visa → Immigration → Arrival → Return → Destination। Embassy visa approve করলে Visa seal, Immigration/Arrival স্ক্যান হলে সেই seal বসে।
+- এক বুকলেটে ৫টি ট্যুর। পূর্ণ হলে ১০ পাতার page-এ **Apply for renewal** → Super Admin approve করলে নতুন ১০ পাতার বুকলেট (Booklet 2)। Emergency contact/ঠিকানা/রক্তের গ্রুপ আবেদনে যোগ হয়েছে।
+
+### Embassy
+- `#/embassy-apply`: প্রতিনিধি আবেদন করে (বিভাগ, নাম, officials-এর ছবিসহ)। Super Admin approve না করলে Embassy চালু হয় না।
+- আলাদা Embassy Dashboard (নিজস্ব sidebar): Overview (KPI, pending tasks, officials-এর ছবি), My tours, Applications (visa approve), Visa records, Travelers, Seats, Announcements, Gallery, Memories, Profile & officials, **Department branding** (নিজের রং/banner/tagline — public embassy page-ও সেই রঙে), Team, Reports (CSV)।
+- Embassy admin শুধু নিজের বিভাগ চালাতে পারে; সাইট ডিজাইন/Passport Studio পায় না।
