@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
 
 const M = new URL('../../migrations/', import.meta.url);
-const files = ['0013_magazine_core.sql', '0014_magazine_rls.sql', '0015_magazine_functions.sql'];
+const files = ['0013_magazine_core.sql', '0014_magazine_rls.sql', '0015_magazine_functions.sql', '0016_magazine_leaderboard.sql', '0017_magazine_jury_awards_admin.sql'];
 const db = new PGlite();
 let pass = 0, fail = 0;
 const ok = (n, c, x = '') => { if (c) { pass++; console.log('PASS', n); } else { fail++; console.log('FAIL', n, x); } };

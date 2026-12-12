@@ -231,7 +231,7 @@ begin
   update public.magazine_writings set status = 'submitted', submitted_at = now(), reject_reason = null
    where id = p_id returning * into w;
   insert into public.magazine_notifications (user_id, type, title, body, link)
-    select p.id, 'writing_status', 'নতুন লেখা জমা পড়েছে', w.title, '#/admin/writings'
+    select p.id, 'writing_status', 'নতুন লেখা জমা পড়েছে', w.title, '/magazine/admin?s=writings'
     from public.profiles p where coalesce((to_jsonb(p) ->> 'is_admin')::boolean, false);
   return w;
 end $$;
@@ -287,7 +287,7 @@ begin
                   when 'rejected' then 'আপনার লেখা ফেরত এসেছে' when 'under_review' then 'আপনার লেখা রিভিউতে আছে'
                   else 'আপনার লেখার অবস্থা বদলেছে' end,
     case when p_status = 'rejected' then w.reject_reason else w.title end,
-    case when p_status = 'published' then '#/story/' || w.slug else '#/me' end);
+    case when p_status = 'published' then '/magazine/story/' || w.slug else '/magazine/me' end);
   return w;
 end $$;
 
@@ -369,7 +369,7 @@ begin
   if st = 'approved' then
     select a.user_id into au from public.magazine_writings w join public.magazine_authors a on a.id = w.author_id where w.id = p_writing;
     if au is distinct from p_user then
-      perform public.mg__notify(au, 'comment', 'আপনার লেখায় নতুন মন্তব্য', left(b, 120), '#/story/' || (select slug from public.magazine_writings where id = p_writing));
+      perform public.mg__notify(au, 'comment', 'আপনার লেখায় নতুন মন্তব্য', left(b, 120), '/magazine/story/' || (select slug from public.magazine_writings where id = p_writing));
     end if;
   end if;
   return rec;
@@ -409,7 +409,7 @@ begin
   if st = 'approved' then
     select a.user_id into au from public.magazine_writings w join public.magazine_authors a on a.id = w.author_id where w.id = p_writing;
     if au is distinct from p_user then
-      perform public.mg__notify(au, 'compliment', 'আপনার লেখায় নতুন কমপ্লিমেন্ট', m, '#/story/' || (select slug from public.magazine_writings where id = p_writing));
+      perform public.mg__notify(au, 'compliment', 'আপনার লেখায় নতুন কমপ্লিমেন্ট', m, '/magazine/story/' || (select slug from public.magazine_writings where id = p_writing));
     end if;
   end if;
   return rec;
