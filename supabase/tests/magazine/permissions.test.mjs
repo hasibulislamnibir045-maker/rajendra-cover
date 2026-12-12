@@ -155,13 +155,16 @@ await db.query(`update magazine_views set view_day = view_day - 1 where visitor_
 ok('same reader next day counted again', (await tv('a:v1', null, 'ipA')) === 'counted');
 wr = (await db.query(`select views_count, unique_readers from magazine_writings where id=$1`, [w.id])).rows[0];
 ok('views=3 but unique still 2', wr.views_count == 3 && wr.unique_readers == 2, JSON.stringify(wr));
-let last; for (let i = 0; i < 405; i++) last = await tv('a:flood' + i, null, 'ipFLOOD');
+await db.query(`insert into magazine_writings(author_id,title,status,published_at,content_text) select $1, 'Scrape target '||g, 'published', now(), 'x' from generate_series(1,26) g`, [(await db.query(`select id from magazine_authors where user_id=$1`, [G1])).rows[0].id]);
+const ids = (await db.query(`select id from magazine_writings where title like 'Scrape target%' order by title`)).rows.map(r => r.id);
+let last; for (let i = 0; i < 405; i++) last = (await q('service_role', null, `select mg_track_view($1,$2,null,'ipFLOOD','browser',false) r`, [ids[i % 26], 'a:flood' + i])).rows[0].r;
 ok('flood (400+ views from one IP in 10 min) rate-limited', last === 'rate_limit', last);
 const fl = (await db.query(`select count(*) filter (where counted)::int c, count(*) filter (where not is_valid and not counted)::int f from magazine_views where ip_hash='ipFLOOD'`)).rows[0];
 ok('flood: <=400 counted, extra rows flagged (capped at 50)', fl.c <= 400 && fl.f >= 1 && fl.f <= 50, JSON.stringify(fl));
+// visitor-id rotation: 35 fake visitors from one IP on one writing
+const rot = []; for (let i = 0; i < 35; i++) rot.push((await q('service_role', null, `select mg_track_view($1,$2,null,'ipROT','browser',false) r`, [w.id, 'a:rot' + i])).rows[0].r);
+ok('visitor-id rotation capped at 30/day per IP+writing', rot.filter(x => x === 'counted').length === 30 && rot[34] === 'suspicious', rot.slice(-2).join(','));
 // scraper: one visitor opening 26 different writings quickly
-await db.query(`insert into magazine_writings(author_id,title,status,published_at,content_text) select $1, 'Scrape target '||g, 'published', now(), 'x' from generate_series(1,26) g`, [(await db.query(`select id from magazine_authors where user_id=$1`, [G1])).rows[0].id]);
-const ids = (await db.query(`select id from magazine_writings where title like 'Scrape target%' order by title`)).rows.map(r => r.id);
 let sres = []; for (const id of ids) sres.push((await q('service_role', null, `select mg_track_view($1,'a:scraper',null,'ipS','browser',false) r`, [id])).rows[0].r);
 ok('scraper (26 writings in 10 min) flagged suspicious', sres.filter(x => x === 'counted').length === 25 && sres[25] === 'suspicious', sres.slice(-3).join(','));
 ok('bot/flood visible to admin only', (await q('authenticated', ADM, `select count(*)::int n from magazine_views where not is_valid`)).rows[0].n > 0 && (await q('authenticated', S2, `select count(*)::int n from magazine_views`).catch(() => ({ rows: [{ n: -1 }] }))).rows[0].n <= 0);

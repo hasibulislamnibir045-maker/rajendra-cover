@@ -428,7 +428,7 @@ create or replace function public.mg_track_view(
   p_writing uuid, p_visitor_key text, p_user uuid, p_ip_hash text, p_ua_class text, p_is_bot boolean)
 returns text language plpgsql security definer set search_path = public as $$
 declare
-  au uuid; n_ip int := 0; n_distinct int := 0; n_flag int := 0; why text;
+  au uuid; n_ip int := 0; n_ipw int := 0; n_distinct int := 0; n_flag int := 0; why text;
 begin
   if p_visitor_key is null or char_length(p_visitor_key) < 3 then return 'bad_request'; end if;
   select a.user_id into au from public.magazine_writings w join public.magazine_authors a on a.id = w.author_id
@@ -438,6 +438,9 @@ begin
   -- কলেজের একই Wi-Fi (NAT) থেকে অনেক ছাত্র আসে, তাই IP-সীমা অনেক বেশি; আসল পাহারা দর্শক-ভিত্তিক
   if p_ip_hash is not null then
     select count(*) into n_ip from public.magazine_views where ip_hash = p_ip_hash and created_at > now() - interval '10 minutes';
+    -- একই IP থেকে একই লেখায় দিনে ৩০টির বেশি আলাদা "দর্শক" মানে ভিজিটর-আইডি বদলে ভিউ বাড়ানোর চেষ্টা
+    select count(*) into n_ipw from public.magazine_views
+     where ip_hash = p_ip_hash and writing_id = p_writing and counted and created_at > now() - interval '1 day';
   end if;
   select count(distinct writing_id) into n_distinct from public.magazine_views
    where visitor_key = p_visitor_key and writing_id <> p_writing and created_at > now() - interval '10 minutes';
@@ -447,6 +450,7 @@ begin
 
   why := case when coalesce(p_is_bot, false) then 'bot'
               when n_ip >= 400 then 'rate_limit'
+              when n_ipw >= 30 then 'suspicious'
               when n_distinct >= 25 then 'suspicious'
               else null end;
 
