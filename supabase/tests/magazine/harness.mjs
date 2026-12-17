@@ -5,7 +5,7 @@ import fs from 'node:fs';
 export const M = new URL('../../migrations/', import.meta.url);
 export const FILES = [
   '0013_magazine_core.sql', '0014_magazine_rls.sql', '0015_magazine_functions.sql',
-  '0016_magazine_leaderboard.sql', '0017_magazine_jury_awards_admin.sql',
+  '0016_magazine_leaderboard.sql', '0017_magazine_jury_awards_admin.sql', '0018_magazine_admin_extras.sql',
 ];
 
 export async function boot() {

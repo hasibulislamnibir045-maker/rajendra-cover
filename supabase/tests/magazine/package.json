@@ -3,9 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node schema.test.mjs && node permissions.test.mjs && node awards.test.mjs"
+    "test": "node schema.test.mjs && node permissions.test.mjs && node awards.test.mjs",
+    "test:browser": "node browser.test.mjs"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.3.0"
+    "@electric-sql/pglite": "^0.3.0",
+    "@supabase/supabase-js": "2.45.4",
+    "dompurify": "3.0.6",
+    "quill": "1.3.7",
+    "jspdf": "2.5.1"
   }
 }

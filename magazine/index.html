@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rajendra Magazine — Every Voice Has a Story</title>
+<meta name="description" content="রাজেন্দ্র ম্যাগাজিন — Govt. Rajendra College, Faridpur-এর শিক্ষার্থীদের কবিতা, গল্প, প্রবন্ধ ও ক্যাম্পাসের গল্প। Every Voice Has a Story.">
+<meta name="theme-color" content="#0F3D3E">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&display=swap">
+<link rel="stylesheet" href="/fonts/bangla.css">
+<link rel="stylesheet" href="/hub-ui.css">
+<link rel="stylesheet" href="/magazine/css/magazine.css?v=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+</head>
+<body>
+<a class="mg-skip" href="#app">Skip to content</a>
+<header class="mg-top" id="top">
+  <div class="mg-top-in">
+    <a class="mg-brand" href="/magazine/" data-link><img src="/logo.png" alt="" width="40" height="40"><span><b>Rajendra Magazine</b><small>Every Voice Has a Story</small></span></a>
+    <nav class="mg-nav" id="nav" aria-label="Magazine">
+      <a href="/magazine/" data-link data-r="">Home</a>
+      <a href="/magazine/explore" data-link data-r="explore">Stories</a>
+      <a href="/magazine/leaderboard" data-link data-r="leaderboard">Leaderboard</a>
+      <a href="/magazine/awards" data-link data-r="awards">Awards</a>
+      <a href="/magazine/hall-of-fame" data-link data-r="hall-of-fame">Hall of Fame</a>
+      <a href="/magazine/writers" data-link data-r="writers">Writers</a>
+      <span class="mg-dd"><button type="button" id="hub-btn" aria-haspopup="true" aria-expanded="false">Hub ▾</button>
+        <div class="mg-menu" id="hub-menu"><a href="/">Student Hub</a><a href="/tuition.html">Tuition Hub</a><a href="/marketplace/">Campus Hut</a><a href="/sports/">Sports Zone</a><a href="/travel/">Campus Travel</a></div></span>
+    </nav>
+    <form class="mg-search" id="search" role="search" action="/magazine/search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" name="q" id="q" placeholder="Search stories…" aria-label="Search stories" autocomplete="off"></form>
+    <div class="mg-acct" id="acct"></div>
+  </div>
+</header>
+<main id="app" class="mg-main" tabindex="-1"><div class="mg-load">লোড হচ্ছে…</div></main>
+<footer class="mg-foot">
+  <div class="mg-foot-in">
+    <div class="mg-foot-brand"><img src="/logo.png" alt="" width="44" height="44"><div><b>Rajendra Magazine</b><span>Govt. Rajendra College, Faridpur</span></div></div>
+    <nav class="mg-foot-nav" aria-label="Footer"><a href="/magazine/" data-link>Home</a><a href="/magazine/explore" data-link>Stories</a><a href="/magazine/leaderboard" data-link>Leaderboard</a><a href="/magazine/awards" data-link>Awards</a><a href="/magazine/hall-of-fame" data-link>Hall of Fame</a><a href="/magazine/verify" data-link>Verify Certificate</a><a href="/">Student Hub</a></nav>
+    <p class="mg-tag">Every Voice Has a Story.</p>
+  </div>
+  <div class="mg-copy">© <span id="yr"></span> Rajendra Magazine · লেখার স্বত্ব লেখকের নিজের।</div>
+</footer>
+<nav class="mg-bnav" id="bnav" aria-label="Quick">
+  <a href="/magazine/" data-link data-r=""><i><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i><span>Home</span></a>
+  <a href="/magazine/explore" data-link data-r="explore"><i><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></i><span>Stories</span></a>
+  <a href="/magazine/write" data-link data-r="write" class="plus"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>Write</span></a>
+  <a href="/magazine/leaderboard" data-link data-r="leaderboard"><i><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></i><span>Board</span></a>
+  <a href="/magazine/me" data-link data-r="me"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></i><span>Me</span></a>
+</nav>
+<div id="mg-toast" class="mg-toast" role="status" aria-live="polite"></div>
+<div id="mg-modal-root"></div>
+<script src="/hubdb.js?v=7"></script>
+<script src="/hub-auth.js?v=4"></script>
+<script src="/magazine/js/core.js?v=1"></script>
+<script src="/magazine/js/cards.js?v=1"></script>
+<script src="/magazine/js/home.js?v=1"></script>
+<script src="/magazine/js/article.js?v=1"></script>
+<script src="/magazine/js/author.js?v=1"></script>
+<script src="/magazine/js/cert.js?v=1"></script>
+<script src="/magazine/js/dash.js?v=1"></script>
+<script src="/magazine/js/editor.js?v=1"></script>
+<script src="/magazine/js/board.js?v=1"></script>
+<script src="/magazine/js/jury.js?v=1"></script>
+<script src="/magazine/js/admin.js?v=1"></script>
+<script src="/magazine/js/admin2.js?v=1"></script>
+<script>MG.start();</script>
+</body>
+</html>

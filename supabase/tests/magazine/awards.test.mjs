@@ -193,4 +193,14 @@ const fu = (await q('authenticated', ADM, `select * from mg_admin_find_user('B@X
 ok('admin finds a user by email (case-insensitive)', fu.length === 1 && fu[0].id === B);
 ok('recount all works', (await q('authenticated', ADM, `select mg_admin_recount_all() n`)).rows[0].n >= 4);
 
+// ---- 0018: admin block/unblock author + kind
+const aBlk = (await db.query(`select id from magazine_authors where user_id=$1`, [B])).rows[0].id;
+await denied('block author: non-admin refused', 'authenticated', A, `select mg_admin_set_author_blocked($1,true)`, [aBlk], /শুধু অ্যাডমিন/);
+await denied('block author: anon refused', 'anon', null, `select mg_admin_set_author_blocked($1,true)`, [aBlk], /permission denied/);
+ok('admin blocks an author', (await q('authenticated', ADM, `select (mg_admin_set_author_blocked($1,true)).is_blocked b`, [aBlk])).rows[0].b === true);
+ok('blocked author hidden from public', (await q('anon', null, `select count(*)::int n from magazine_authors where id=$1`, [aBlk])).rows[0].n === 0);
+ok('admin unblocks', (await q('authenticated', ADM, `select (mg_admin_set_author_blocked($1,false)).is_blocked b`, [aBlk])).rows[0].b === false);
+await denied('invalid author kind rejected', 'authenticated', ADM, `select mg_admin_set_author_kind($1,'god')`, [aBlk], /ধরন সঠিক নয়/);
+ok('admin sets kind', (await q('authenticated', ADM, `select (mg_admin_set_author_kind($1,'alumni')).kind k`, [aBlk])).rows[0].k === 'alumni');
+
 done();
